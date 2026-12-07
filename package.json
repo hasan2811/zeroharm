@@ -1,0 +1,19 @@
+{
+  "name": "zero-harm-inspection-pwa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zero Harm — Digital HSE & Site Inspection Checklist PWA on Cloudflare Workers & Google Apps Script",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "zip": "node build-zip.js"
+  },
+  "devDependencies": {
+    "latest": "^0.2.0",
+    "the": "^1.0.2",
+    "to": "^0.2.9",
+    "update": "^0.7.4",
+    "version": "^0.1.2",
+    "wrangler": "^4.171.0"
+  }
+}

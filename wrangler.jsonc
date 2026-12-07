@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "zero-harm-inspection",
+  "main": "src/index.js",
+  "compatibility_date": "2025-07-18",
+  "keep_vars": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  }
+}

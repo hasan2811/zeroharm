@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="zhGrad" x1="64" y1="32" x2="448" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2EAD79"/>
+      <stop offset="55%" stop-color="#1E8E61"/>
+      <stop offset="100%" stop-color="#104A35"/>
+    </linearGradient>
+    <linearGradient id="zhRing" x1="128" y1="88" x2="384" y2="424" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D1FAE5" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#6EE7B7" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="120" fill="#F2FBF6"/>
+  <path d="M256 54L416 118V238C416 346.5 347.5 432.6 256 462C164.5 432.6 96 346.5 96 238V118L256 54Z" fill="url(#zhGrad)"/>
+  <path d="M256 78L392 132.4V238C392 332.6 333.2 408.2 256 436.2C178.8 408.2 120 332.6 120 238V132.4L256 78Z" stroke="url(#zhRing)" stroke-width="8"/>
+  <path d="M188 256L234 302L332 204" stroke="#FFFFFF" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

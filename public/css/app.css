@@ -1,0 +1,159 @@
+:root {
+  --fresh-50: #F2FBF6;
+  --fresh-100: #E2F7EC;
+  --fresh-200: #C3EDD8;
+  --fresh-500: #2EAD79;
+  --fresh-600: #1E8E61;
+  --fresh-700: #17724E;
+  --fresh-900: #104A35;
+}
+
+html,
+body {
+  overscroll-behavior-y: contain;
+}
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background-color: var(--fresh-50);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.font-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Prevent sticky header + progress bar from covering scrolled-to fields */
+.form-card,
+fieldset,
+#signatureCanvas,
+#driverSignatureCanvas,
+#inspector2SignatureCanvas {
+  scroll-margin-top: 132px;
+}
+
+/* Safe-area support for mobile thumb-zone bottom bar */
+.safe-bottom-bar {
+  padding-bottom: max(0.875rem, env(safe-area-inset-bottom));
+}
+
+/* Mobile-First Thumb-Zone Touch Targets (Min 56px) & A11y Focus States */
+.radio-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 10px;
+  border: 2px solid #E2E8F0;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  color: #334155;
+  background-color: #FFFFFF;
+  min-height: 56px;
+  user-select: none;
+  box-shadow: 0 1px 2px 0 rgba(16, 74, 53, 0.04);
+}
+
+.radio-label:active {
+  transform: scale(0.96);
+}
+
+input[type="radio"].peer:focus-visible + .radio-label {
+  border-color: var(--fresh-500);
+  box-shadow: 0 0 0 4px rgba(46, 173, 121, 0.25);
+}
+
+input[type="radio"]:checked + .radio-label.yes {
+  border-color: #10B981;
+  background-color: #ECFDF5;
+  color: #065F46;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+}
+
+input[type="radio"]:checked + .radio-label.no {
+  border-color: #E11D48;
+  background-color: #FFF1F2;
+  color: #9F1239;
+  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.2);
+}
+
+input[type="radio"]:checked + .radio-label.na {
+  border-color: #64748B;
+  background-color: #F1F5F9;
+  color: #1E293B;
+  box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.2);
+}
+
+input[type="radio"]:checked + .radio-label .checked-icon {
+  opacity: 1 !important;
+  transform: scale(1);
+}
+
+.checked-icon {
+  transform: scale(0.85);
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Custom scrollbars */
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: #F1F5F9;
+  border-radius: 8px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: #94A3B8;
+  border-radius: 8px;
+}
+
+/* Pulse highlight for validation jump */
+@keyframes pulseHighlight {
+  0%, 100% {
+    border-color: #E2E8F0;
+    box-shadow: none;
+  }
+  50% {
+    border-color: #E11D48;
+    background-color: #FFF1F2;
+    box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.16);
+  }
+}
+
+.animate-pulse-highlight {
+  animation: pulseHighlight 1s ease-in-out 2.5;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fadeScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fade-scale-in {
+  animation: fadeScaleIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}

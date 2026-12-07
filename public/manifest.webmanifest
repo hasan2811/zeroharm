@@ -1,0 +1,43 @@
+{
+  "id": "/",
+  "name": "Zero Harm — Digital HSE & Site Inspection",
+  "short_name": "Zero Harm",
+  "description": "Online HSE, Life Saving Rules (LSR), and Site Inspection digital checklist suite with real-time progress, high-DPI signatures, and automated PDF reporting.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F2FBF6",
+  "theme_color": "#1E8E61",
+  "categories": ["business", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "543x541",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.png",
+      "sizes": "543x541",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Site Inspection Checklists",
+      "short_name": "Site Insp.",
+      "description": "Open Site & MERAM inspection checklists",
+      "url": "/?tab=meram",
+      "icons": [{ "src": "/icon.png", "sizes": "543x541", "type": "image/png" }]
+    },
+    {
+      "name": "HSE LSR Inspection Checklists",
+      "short_name": "HSE LSR",
+      "description": "Open Life Saving Rules (LSR) checklists",
+      "url": "/?tab=hse",
+      "icons": [{ "src": "/icon.png", "sizes": "543x541", "type": "image/png" }]
+    }
+  ]
+}
