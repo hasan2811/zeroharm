@@ -159,6 +159,29 @@ export function renderMasterDropdowns() {
   }
 }
 
+const HUB_TILE_META = {
+  protection: { icon: "shield", tone: "bg-light-secondary-container text-light-on-secondary-container" },
+  waste: { icon: "recycling", tone: "bg-light-surface-variant text-light-primary" },
+  welfare: { icon: "groups", tone: "bg-light-secondary-container text-light-on-secondary-container" },
+  excavation: { icon: "construction", tone: "bg-warning-container text-on-warning-container" },
+  machinery: { icon: "build", tone: "bg-light-surface-container text-light-on-surface" },
+  environmental: { icon: "eco", tone: "bg-success-container text-on-success-container" },
+  worksite: { icon: "engineering", tone: "bg-light-secondary-container text-light-on-secondary-container" },
+  vehicle: { icon: "directions_car", tone: "bg-light-surface-variant text-light-primary" },
+  wah: { icon: "stairs", tone: "bg-warning-container text-on-warning-container" },
+  electrical: { icon: "bolt", tone: "bg-light-error-container text-light-on-error-container" },
+  confined_space: { icon: "sensor_door", tone: "bg-light-error-container text-light-on-error-container" },
+  lifting: { icon: "forklift", tone: "bg-warning-container text-on-warning-container" },
+  ptw_jsa_fra: { icon: "assignment_turned_in", tone: "bg-success-container text-on-success-container" },
+  protection_h2s: { icon: "air", tone: "bg-light-error-container text-light-on-error-container" },
+  gas_cylinders: { icon: "propane_tank", tone: "bg-light-secondary-container text-light-on-secondary-container" },
+  blasting_painting: { icon: "format_paint", tone: "bg-light-surface-container text-light-on-surface" },
+  welding: { icon: "local_fire_department", tone: "bg-warning-container text-on-warning-container" },
+  ptw: { icon: "fact_check", tone: "bg-success-container text-on-success-container" },
+  land_transportation: { icon: "local_shipping", tone: "bg-light-surface-variant text-light-primary" },
+  ionizing_radiation: { icon: "warning", tone: "bg-light-error-container text-light-on-error-container" },
+};
+
 export function renderMenuCards({ containerEl, forms, searchQuery = "", onSelect }) {
   if (!containerEl) return;
   const query = searchQuery.trim().toLowerCase();
@@ -173,8 +196,9 @@ export function renderMenuCards({ containerEl, forms, searchQuery = "", onSelect
 
   if (filtered.length === 0) {
     containerEl.innerHTML = `
-      <div class="col-span-full py-10 text-center bg-white rounded-3xl border border-fresh-100">
-        <p class="text-sm font-bold text-slate-600">No checklists match "${escapeHtml(searchQuery)}"</p>
+      <div class="col-span-full py-10 text-center bg-light-surface-container-lowest rounded-lg border border-light-outline-variant">
+        <span class="material-symbols-outlined text-[32px] text-light-on-surface-variant" aria-hidden="true">search_off</span>
+        <p class="text-body-md text-light-on-surface-variant mt-2">No checklists match "${escapeHtml(searchQuery)}"</p>
       </div>
     `;
     return;
@@ -184,33 +208,24 @@ export function renderMenuCards({ containerEl, forms, searchQuery = "", onSelect
   filtered.forEach((form) => {
     const isReady = form.configured !== false && getQuestionCount(form) > 0;
     const itemCount = isReady ? getQuestionCount(form) : form.expectedCount || 0;
-    const visual = FORM_VISUALS[form.key] || DEFAULT_VISUAL;
+    const meta =
+      HUB_TILE_META[form.key] ||
+      (form.icon ? { icon: form.icon, tone: form.tone || "bg-light-surface-variant text-light-primary" } : null) ||
+      { icon: "fact_check", tone: "bg-light-surface-variant text-light-primary" };
+    const portalLabel = form.portal === "hse" ? "LSR" : form.portal === "adnoc" ? "ADNOC" : "MERAM";
+
     const btn = document.createElement("button");
     btn.type = "button";
     btn.id = `card_${form.key}`;
-    btn.className = isReady
-      ? `form-card-btn group flex flex-col items-start justify-between p-4 bg-white border-2 border-slate-100 rounded-3xl ${visual.hoverCls} hover:shadow-md focus:outline-none focus-visible:ring-4 focus-visible:ring-fresh-500/30 transition-all duration-200 text-left min-h-[138px] shadow-sm active:scale-[0.97]`
-      : "form-card-btn group flex flex-col items-start justify-between p-4 bg-slate-50/80 border-2 border-dashed border-slate-200 rounded-3xl hover:border-amber-300 focus:outline-none transition-all duration-200 text-left min-h-[138px]";
+    btn.className =
+      "h-full flex flex-col items-center justify-start gap-gutter-xs px-gutter-xs py-gutter-sm rounded-lg bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary active:scale-[0.97] transition-colors duration-150 text-center";
 
     btn.innerHTML = `
-      <div class="flex items-center justify-between w-full mb-3">
-        <div class="icon-wrapper w-11 h-11 flex items-center justify-center ${
-          isReady ? visual.boxCls : "bg-slate-200/70 text-slate-500"
-        } rounded-2xl transition-transform duration-200 group-hover:scale-105" aria-hidden="true">
-          ${visual.svg}
-        </div>
-        <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full border ${
-          isReady
-            ? visual.pillCls
-            : "bg-amber-50 text-amber-700 border-amber-200"
-        }">
-          ${isReady ? `${itemCount} items` : "Awaiting source"}
-        </span>
-      </div>
-      <div class="w-full">
-        <h3 class="text-[14px] font-extrabold text-slate-800 leading-snug font-title">${escapeHtml(form.shortTitle)}</h3>
-        <p class="text-[12px] font-medium text-slate-500 mt-1 line-clamp-1">${escapeHtml(form.subtitle)}</p>
-      </div>
+      <span class="inline-flex items-center justify-center w-12 h-12 rounded-md ${isReady ? meta.tone : "bg-slate-200/70 text-slate-500"}">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">${meta.icon}</span>
+      </span>
+      <span class="w-full font-label text-label-md text-light-on-surface text-balance leading-tight">${escapeHtml(form.shortTitle)}</span>
+      <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums">${portalLabel} · ${itemCount}</span>
     `;
 
     btn.addEventListener("click", () => onSelect(form));
@@ -272,27 +287,44 @@ export function renderFormQuestions({ containerEl, formConfig, onRadioChange }) 
 
   formConfig.categories.forEach((category, catIdx) => {
     const catHeader = document.createElement("div");
-    catHeader.className = "flex items-center gap-3 mt-6 mb-3 border-b-2 border-fresh-100 pb-2.5";
+    catHeader.className = "flex items-center justify-between gap-3 mt-6 mb-3 border-b-2 border-fresh-100 pb-2.5";
     catHeader.innerHTML = `
-      <span class="px-2.5 py-1 bg-fresh-100 text-fresh-900 text-xs font-extrabold rounded-lg font-title">${catIdx + 1}</span>
-      <h3 class="text-[14px] font-extrabold text-fresh-900 uppercase tracking-wider">${escapeHtml(category.title)}</h3>
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-1 bg-fresh-100 text-fresh-900 text-xs font-extrabold rounded-lg font-title">${catIdx + 1}</span>
+        <h3 class="text-[14px] font-extrabold text-fresh-900 uppercase tracking-wider">${escapeHtml(category.title)}</h3>
+      </div>
     `;
     containerEl.appendChild(catHeader);
 
-    category.questions.forEach((rawText) => {
+    if (category.certificateNeeded) {
+      const certBox = document.createElement("div");
+      certBox.className = "bg-light-surface-container-low p-3.5 rounded-2xl border border-light-outline-variant mb-3";
+      certBox.innerHTML = `
+        <label for="cert_${escapeHtml(category.id)}" class="block text-[11px] font-bold text-light-on-surface-variant uppercase tracking-wider mb-1">Certificate / Permit Ref (Optional)</label>
+        <input type="text" id="cert_${escapeHtml(category.id)}" placeholder="Enter certificate number if applicable"
+          class="w-full min-h-[44px] px-3 rounded-xl border border-light-outline-variant bg-white text-sm font-semibold text-slate-800 outline-none focus:border-light-primary">
+      `;
+      containerEl.appendChild(certBox);
+    }
+
+    const qList = category.questions || category.items || [];
+    qList.forEach((rawItem) => {
       qIndex++;
-      const cleanText = cleanQuestionText(rawText);
+      const isObj = rawItem && typeof rawItem === "object";
+      const cleanText = cleanQuestionText(isObj ? rawItem.text : rawItem);
+      const displayNum = isObj && rawItem.ref ? rawItem.ref : String(qIndex);
 
       const card = document.createElement("fieldset");
       card.id = `q_card_${qIndex}`;
       card.dataset.questionText = cleanText;
+      if (isObj && rawItem.ref) card.dataset.ref = rawItem.ref;
       card.className =
         "bg-white p-5 rounded-3xl shadow-sm border border-fresh-100 hover:border-fresh-200 transition-all duration-200 form-card flex flex-col space-y-4";
 
       const legend = document.createElement("legend");
       legend.className = "float-left w-full flex items-start gap-3 mb-2";
       legend.innerHTML = `
-        <div class="flex items-center justify-center w-7 h-7 rounded-full bg-fresh-50 text-fresh-700 border border-fresh-200 text-xs font-extrabold flex-shrink-0 mt-0.5" aria-hidden="true">${qIndex}</div>
+        <div class="flex items-center justify-center min-w-[28px] px-1.5 h-7 rounded-full bg-fresh-50 text-fresh-700 border border-fresh-200 text-xs font-extrabold font-mono flex-shrink-0 mt-0.5" aria-hidden="true">${escapeHtml(displayNum)}</div>
         <p class="font-bold text-slate-800 text-[15px] leading-relaxed pt-0.5">${escapeHtml(cleanText)}</p>
       `;
       card.appendChild(legend);
@@ -336,6 +368,21 @@ export function renderFormQuestions({ containerEl, formConfig, onRadioChange }) 
         class="w-full p-4 border-2 border-slate-200 rounded-xl focus:ring-4 focus:ring-fresh-500/20 focus:border-fresh-500 bg-white outline-none transition-all text-[15px] font-medium text-slate-800 placeholder-slate-400"></textarea>
     `;
     containerEl.appendChild(extraCard);
+  }
+
+  if (formConfig.portal === "adnoc") {
+    const adnocComments = document.createElement("div");
+    adnocComments.id = "adnoc_comments_card";
+    adnocComments.className = "bg-white p-5 rounded-3xl border border-fresh-100 mt-5 form-card";
+    adnocComments.innerHTML = `
+      <label for="adnoc_additional_comments" class="block text-[14px] font-extrabold text-slate-800 mb-3">
+        Additional Audit Comments / Observations (Optional)
+      </label>
+      <textarea name="adnoc_additional_comments" id="adnoc_additional_comments" rows="3"
+        placeholder="Add any supplementary audit findings or corrective actions..."
+        class="w-full p-4 border-2 border-slate-200 rounded-xl focus:ring-4 focus:ring-fresh-500/20 focus:border-fresh-500 bg-fresh-50/30 outline-none transition-all text-[15px] font-medium text-slate-800 placeholder-slate-400"></textarea>
+    `;
+    containerEl.appendChild(adnocComments);
   }
 
   if (formConfig.requiresOtherFindings) {

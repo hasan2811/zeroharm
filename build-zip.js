@@ -25,6 +25,8 @@ const INCLUDE_FILES = [
   "public/js/auth.js",
   "public/js/config.js",
   "public/js/api.js",
+  "public/js/dashboard.js",
+  "public/js/kpi.js",
   "public/js/renderer.js",
   "public/js/validator.js",
   "public/js/signature.js",
@@ -32,6 +34,7 @@ const INCLUDE_FILES = [
   "public/js/data/master-data.js",
   "public/js/data/meram-forms.js",
   "public/js/data/hse-forms.js",
+  "public/js/data/adnoc-forms.js",
   "gas/Code.gs",
   "gas/appsscript.json"
 ];

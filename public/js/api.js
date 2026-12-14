@@ -6,13 +6,14 @@ function readVal(id) {
   return el ? el.value.trim() : "";
 }
 
-export function buildSubmissionPayload(formConfig, pads) {
+export function buildSubmissionPayload(formConfig, pads, inspectorEmail = "") {
   const metadata = {
     date: readVal("meta_date"),
     contractor: readVal("meta_contractor"),
     location: readVal("meta_location"),
     specificLocation: readVal("meta_specificLocation"),
     conductedBy: readVal("meta_conductedBy"),
+    inspectorEmail: String(inspectorEmail || "").trim().toLowerCase(),
   };
 
   if (formConfig.requiresVehicleDetails) {
@@ -34,6 +35,59 @@ export function buildSubmissionPayload(formConfig, pads) {
     metadata.subcontractor = readVal("meta_subcontractor");
     metadata.inspector2Name = readVal("meta_inspector2Name");
     metadata.inspector2Designation = readVal("meta_inspector2Designation");
+  }
+
+  if (formConfig.portal === "adnoc") {
+    const checklist = [];
+    const allRefs = [];
+    const certificateNumbers = {};
+    let qIndex = 0;
+
+    formConfig.categories.forEach((cat) => {
+      if (cat.certificateNeeded) {
+        const certVal = readVal(`cert_${cat.id}`);
+        if (certVal) certificateNumbers[cat.id] = certVal;
+      }
+      (cat.items || []).forEach((item) => {
+        qIndex++;
+        const checked = document.querySelector(`input[name="q_${qIndex}"]:checked`);
+        const noteInput = document.querySelector(`input[name="note_${qIndex}"]`);
+        allRefs.push(item.ref);
+        checklist.push({
+          ref: item.ref,
+          answer: checked ? checked.value : "N/A",
+          comments: noteInput ? noteInput.value.trim() : "",
+        });
+      });
+    });
+
+    const addComments = readVal("adnoc_additional_comments");
+    const sigUrl = pads.inspector.toDataURL();
+    const adnocPayload = {
+      completedByName: metadata.conductedBy,
+      dateCheck: metadata.date,
+      groupCompany: metadata.contractor,
+      contractorLocation: metadata.specificLocation || metadata.location,
+      locationOfCheck: metadata.location,
+      checklist,
+      additionalComments: addComments,
+      signatureData: sigUrl,
+    };
+
+    if (formConfig.payloadMode === "ptw_sections") {
+      adnocPayload.permitNumberType = readVal("meta_permitNo") || "PTW";
+      adnocPayload.certificateNumbers = certificateNumbers;
+      adnocPayload.signature = sigUrl;
+    } else if (formConfig.payloadMode === "checklist_with_refs") {
+      adnocPayload.allRefs = allRefs;
+    }
+
+    return {
+      formType: formConfig.key,
+      adnocGasUrl: formConfig.gasUrl,
+      adnocPayload,
+      metadata: { ...metadata, formTitle: formConfig.title },
+    };
   }
 
   const answers = {};
@@ -58,7 +112,7 @@ export function buildSubmissionPayload(formConfig, pads) {
 
   const payload = {
     formType: formConfig.key,
-    metadata,
+    metadata: { ...metadata, formTitle: formConfig.title },
     answers,
     signatureData: pads.inspector.toDataURL(),
   };

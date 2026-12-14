@@ -4,3 +4,4 @@ node_modules/
 .env
 *.zip
 gas/Code.gs
+gas/MirrorKpiCode.gs

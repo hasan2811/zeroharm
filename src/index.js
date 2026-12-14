@@ -61,7 +61,7 @@ async function forwardPostToGas(targetUrl, bodyText) {
 
 function resolvePortal(url, payload) {
   const queryPortal = (url.searchParams.get("portal") || "").toLowerCase();
-  if (queryPortal === "meram" || queryPortal === "hse") return queryPortal;
+  if (queryPortal === "meram" || queryPortal === "hse" || queryPortal === "adnoc") return queryPortal;
 
   const hseFormTypes = new Set([
     "confined_space",
@@ -137,11 +137,132 @@ async function handleApiHealth(env) {
   });
 }
 
+async function forwardGetToGas(targetUrl, queryString) {
+  const sep = targetUrl.includes("?") ? "&" : "?";
+  const response = await fetch(`${targetUrl}${sep}${queryString}`, {
+    method: "GET",
+    redirect: "follow",
+  });
+  const text = await response.text();
+  return { ok: response.ok, status: response.status, text };
+}
+
+async function purgeDashboardEdgeCache() {
+  try {
+    await caches.default.delete(new Request("https://zero-harm-guard.local/dashboard/latest"));
+  } catch {
+    // Ignore cache delete failure
+  }
+}
+
+async function handleGetDashboard(url, env) {
+  const force = url.searchParams.get("force") === "1";
+  const cacheKey = new Request("https://zero-harm-guard.local/dashboard/latest");
+
+  if (!force) {
+    try {
+      const cached = await caches.default.match(cacheKey);
+      if (cached) return cached;
+    } catch {
+      // Cache miss fallback
+    }
+  }
+
+  const nodePool = getPortalNodePool(env, "meram");
+  if (nodePool.length === 0) {
+    return jsonResponse(
+      { status: "error", message: "GAS_MERAM_URL has not been configured on Cloudflare Workers." },
+      503
+    );
+  }
+
+  const qs = force ? "action=getDashboard&force=1" : "action=getDashboard";
+  let lastQuotaExceeded = false;
+  let lastError = "Failed to load dashboard from Google Apps Script.";
+
+  for (const nodeUrl of nodePool) {
+    try {
+      const result = await forwardGetToGas(nodeUrl, qs);
+      if (isGoogleQuotaError(result.text)) {
+        lastQuotaExceeded = true;
+        lastError = "Google Apps Script temporary quota limit reached. Please retry shortly.";
+        continue;
+      }
+      const parsed = JSON.parse(result.text);
+
+      // Merge Mirroring KPI (ADNOC Audit logs) if GAS_ADNOC_MIRROR_URL is configured
+      const mirrorUrl = String(env.GAS_ADNOC_MIRROR_URL || "").trim();
+      if (result.ok && parsed && parsed.status === "success" && mirrorUrl.startsWith("https://")) {
+        try {
+          const mirrorRes = await forwardGetToGas(mirrorUrl, force ? "action=getAdnocMirror&force=1" : "action=getAdnocMirror");
+          const mirrorJson = JSON.parse(mirrorRes.text);
+          if (mirrorRes.ok && mirrorJson && mirrorJson.status === "success" && Array.isArray(mirrorJson.logs)) {
+            const combinedLogs = [...(parsed.logs || []), ...mirrorJson.logs].sort((a, b) =>
+              String(b.date || b.timestamp || "").localeCompare(String(a.date || a.timestamp || ""))
+            );
+            parsed.logs = combinedLogs;
+            parsed.adnocMirrorCounts = mirrorJson.countsByTab || {};
+            parsed.adnocMirrorStats = {
+              currentMonth: mirrorJson.currentMonth || "",
+              allTimeByInspector: mirrorJson.allTimeByInspector || {},
+              thisMonthByInspector: mirrorJson.thisMonthByInspector || {},
+            };
+
+            // Credit weekly ADNOC Mirror audits to matching inspectors in teamKpi
+            if (Array.isArray(parsed.teamKpi) && parsed.weekRange) {
+              const startStr = parsed.weekRange.startStr || "";
+              const endStr = parsed.weekRange.endStr || "";
+              mirrorJson.logs.forEach((log) => {
+                if (log.date && log.date >= startStr && log.date <= endStr && log.inspectorName) {
+                  const targetName = log.inspectorName.toLowerCase();
+                  const user = parsed.teamKpi.find((u) => u.name && u.name.toLowerCase() === targetName);
+                  if (user) {
+                    user.adnoc = Number(user.adnoc || 0) + 1;
+                    user.completed = Number(user.meram || 0) + Number(user.lsr || 0) + user.adnoc;
+                  }
+                }
+              });
+            }
+          }
+        } catch {
+          // Non-fatal: keep primary MERAM/HSE dashboard working even if Mirror API is temporarily unreachable
+        }
+      }
+
+      const response = new Response(JSON.stringify(parsed), {
+        status: result.ok ? 200 : 502,
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "public, max-age=15",
+        },
+      });
+      if (result.ok && parsed && parsed.status === "success") {
+        try {
+          await caches.default.put(cacheKey, response.clone());
+        } catch {
+          // Ignore edge cache put failure
+        }
+      }
+      return response;
+    } catch (err) {
+      lastError = err && err.message ? err.message : "Network error contacting GAS backend.";
+    }
+  }
+
+  return jsonResponse(
+    { status: "error", quotaExceeded: lastQuotaExceeded, message: lastError },
+    lastQuotaExceeded ? 429 : 502
+  );
+}
+
 async function handleApiGateway(request, env) {
   const url = new URL(request.url);
   const method = request.method.toUpperCase();
 
   if (method === "GET") {
+    if (url.searchParams.get("action") === "getDashboard") {
+      return handleGetDashboard(url, env);
+    }
     return handleApiHealth(env);
   }
 
@@ -159,9 +280,17 @@ async function handleApiGateway(request, env) {
   }
 
   const action = String(parsedPayload?.action || "").trim();
-  const isAuthAction = action === "login" || action === "completeProfile";
+  const isNonSubmissionAction =
+    action === "login" ||
+    action === "completeProfile" ||
+    action === "updateProfile" ||
+    action === "getDashboard";
+  const isAdnocDirect =
+    !isNonSubmissionAction &&
+    typeof parsedPayload?.adnocGasUrl === "string" &&
+    parsedPayload?.adnocPayload;
 
-  if (!parsedPayload || (!isAuthAction && (!parsedPayload.formType || !parsedPayload.metadata || !parsedPayload.answers))) {
+  if (!parsedPayload || (!isNonSubmissionAction && !isAdnocDirect && (!parsedPayload.formType || !parsedPayload.metadata || !parsedPayload.answers))) {
     return jsonResponse(
       { status: "error", message: "Payload must include formType, metadata, and answers." },
       400
@@ -170,7 +299,7 @@ async function handleApiGateway(request, env) {
 
   const dailyLimit = getDailyLimit(env);
   const currentDailyCount = await getEdgeDailyCount();
-  if (!isAuthAction && dailyLimit > 0 && currentDailyCount >= dailyLimit) {
+  if (!isNonSubmissionAction && dailyLimit > 0 && currentDailyCount >= dailyLimit) {
     return jsonResponse(
       {
         status: "error",
@@ -181,7 +310,39 @@ async function handleApiGateway(request, env) {
     );
   }
 
-  const portal = isAuthAction ? "meram" : resolvePortal(url, parsedPayload);
+  if (isAdnocDirect) {
+    const targetUrl = parsedPayload.adnocGasUrl.trim();
+    if (!targetUrl.startsWith("https://script.google.com/macros/s/")) {
+      return jsonResponse(
+        { status: "error", message: "GAS Web App URL for this ADNOC Audit form is not configured yet." },
+        503
+      );
+    }
+    try {
+      const result = await forwardPostToGas(targetUrl, JSON.stringify(parsedPayload.adnocPayload));
+      const gasJson = JSON.parse(result.text);
+      const ok = result.ok && (gasJson?.status === "success" || gasJson?.success === true);
+      if (ok) {
+        await incrementEdgeDailyCount(currentDailyCount);
+      }
+      return jsonResponse(
+        {
+          status: ok ? "success" : "error",
+          message: gasJson?.message || (ok ? "ADNOC Audit saved!" : "ADNOC backend error."),
+          pdfUrl: gasJson?.pdfUrl || "",
+          auditNumber: gasJson?.auditNumber || "",
+        },
+        result.ok ? 200 : 502
+      );
+    } catch (err) {
+      return jsonResponse(
+        { status: "error", message: err?.message || "Failed to reach ADNOC GAS backend." },
+        502
+      );
+    }
+  }
+
+  const portal = isNonSubmissionAction ? "meram" : resolvePortal(url, parsedPayload);
   const nodePool = getPortalNodePool(env, portal);
 
   if (nodePool.length === 0) {
@@ -206,8 +367,11 @@ async function handleApiGateway(request, env) {
 
       try {
         const gasJson = JSON.parse(result.text);
-        if (!isAuthAction && result.ok && gasJson && gasJson.status === "success") {
+        if (!isNonSubmissionAction && result.ok && gasJson && gasJson.status === "success") {
           await incrementEdgeDailyCount(currentDailyCount);
+          await purgeDashboardEdgeCache();
+        } else if ((action === "completeProfile" || action === "updateProfile") && result.ok && gasJson?.status === "success") {
+          await purgeDashboardEdgeCache();
         }
         if (gasJson && gasJson.limitReached) {
           return jsonResponse(gasJson, 429);

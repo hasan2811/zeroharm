@@ -81,3 +81,16 @@ export async function completeProfileRequest(email, password, profile) {
   }
   return data;
 }
+
+export async function updateProfileRequest(email, profile) {
+  const res = await fetch(GATEWAY_ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "updateProfile", email, profile }),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data || data.status !== "success") {
+    throw new Error((data && data.message) || "Failed to update profile.");
+  }
+  return data;
+}

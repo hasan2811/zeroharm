@@ -1,23 +1,22 @@
 # Zero Harm — Unified Digital HSE & Site Inspection Suite (`v1.0`)
 
 > **Release:** `v1.0` (`1.0.0`)  
-> **Architecture:** Modular Zero-Build PWA (`public/`) + Cloudflare Workers Gateway (`src/index.js`) + Unified Google Apps Script V8 (`gas/Code.gs`)  
+> **Architecture:** Modular Zero-Build PWA (`public/`) + Cloudflare Workers Gateway (`src/index.js`) + Unified Google Apps Script V8 (`gas/Code.gs`) + 15 ADNOC Audit Backends  
 > **Copyright:** `© 2026 MERAM Zero Harm`
 
 ---
 
 ## 1. Executive Overview
 
-**Zero Harm v1.0** adalah sistem inspeksi keselamatan kerja digital (*Digital HSE & Site Inspection*) berstandar enterprise yang menggabungkan **20 checklist** (**10 Site Inspection MERAM** dan **10 HSE Life Saving Rules**) dalam satu **Progressive Web App (PWA)** bertema *Fresh Green & White* (*Mobile-First Thumb-Zone*).
+**Zero Harm v1.0** adalah sistem inspeksi keselamatan kerja digital (*Digital HSE & Site Inspection*) berstandar enterprise yang menggabungkan **35 checklist** (**10 Site Inspection MERAM**, **10 HSE Life Saving Rules**, dan **15 ADNOC Corporate Audit Standards**) dalam satu **Progressive Web App (PWA)** bertema **Calm Field Utility** (`#006A45` / `#F6FBF4`).
 
 ### Kapabilitas Utama `v1.0`
-- **Whitelist Auth & First-Time Profile (`user` sheet `A:G`):** Hanya email & password terdaftar yang dapat login; pengguna baru melengkapi profil (`name`, `role`, `company`, `location`, `contact`) sekali dan otomatis terisi ke setiap form inspeksi.
-- **20 Checklist Aktif + Ikon SVG Berwarna:** Setiap kartu checklist memiliki ikon SVG duotone unik, pencarian cepat, tab mobile *thumb-zone* di bawah layar, serta `Next Empty (N)` di bar progres.
-- **Specific Location Tracking:** Input `Specific Location` muncul otomatis setelah `Location / Area` dipilih dan tersimpan di kolom `Specific_Location` tepat di sebelah `Location`.
-- **High-DPI Digital Signature:** Kanvas tanda tangan tahan rotasi layar (`ResizeObserver` + 15 langkah Undo) untuk Inspector, Driver (`vehicle`), dan Inspector 2 opsional (`ptw_jsa_fra`).
-- **Centralized Storage & Auto-PDF:** Seluruh 20 tab checklist, `Master_Data`, dan `user` terpusat di **1 Google Spreadsheet**, dan seluruh laporan PDF terpusat di **1 Google Drive Folder**.
-- **Anti-Spam Daily Limit (30/Hari):** Pembatasan 30 checklist/hari di Edge Worker (`src/index.js`, HTTP `429`) dan atomik di GAS (`gas/Code.gs`, zona waktu `Asia/Dubai`).
-- **Support Langsung & PWA:** Menu avatar (*Profile*, *Support* ke WhatsApp `+971502861769`, *Logout*), halaman login bersih tanpa header, tombol *Install App*, dan toast notifikasi berikon Zero Harm.
+- **35 Active Checklists (`All (35)` / `MERAM (10)` / `HSE LSR (10)` / `ADNOC (15)`):** 10 MERAM (`meram-forms.js`), 10 HSE LSR (`hse-forms.js`), dan 15 ADNOC Audit (`adnoc-forms.js`) dengan 3-column Chrome-style Hub tiles, pill search, dan custom `<select>` dropdowns.
+- **Whitelist Auth & Auto-Fill Profile (`user` sheet `A:G`):** Login terverifikasi sheet `user`; profil (`name`, `role`, `company`, `location`, `contact`) terisi otomatis ke form dan dapat diperbarui kapan saja dari halaman **Profile & KPI** (`action=updateProfile`).
+- **HSEO Weekly KPI System (`public/js/kpi.js`):** Menghitung target mingguan per role (`HSE Officer: 20`, `HSE Engineer: 15`, `HSE Team Leader: 12`, `HSE Manager: 8`), skor komposit `1.00–5.00`, grade bintang `1★–5★`, serta **Team KPI Overview** live dari `Inspection_Feed`.
+- **Filter Dashboard Live (`public/js/dashboard.js`):** Filter berdasarkan portal (`All`, `MERAM`, `HSE LSR`, `Open "No"`), lokasi, perusahaan/kontraktor, ringkasan 3-metrik, *Summary Breakdown*, kuota harian (`X / 30 today`), dan tombol `Open PDF`.
+- **Ponytail GAS Backend (`gas/Code.gs`):** `Inspection_Feed` tab (1 batch read), **Chunked `CacheService`** (`<= 90.000` karakter/chunk, TTL `600s`) + auto-invalidation, `LockService` hanya untuk tulis Sheets (di luar PDF/Drive), dan anti-spam `30/hari` (`Asia/Dubai`).
+- **Support Langsung & PWA:** WhatsApp Support (`+971502861769`), Install PWA App, High-DPI Signature (`ResizeObserver` + Undo), dan `Specific_Location` tepat di sebelah `Location`.
 
 ---
 
@@ -27,10 +26,11 @@
 ┌──────────────────────────────────────────────────────────────────────────┐
 │                 FRONTEND PWA (Cloudflare Workers Assets)                 │
 │  public/index.html + Tailwind CSS + Native ES Modules (public/js/*)      │
-│  ├── Auth Flow: Headerless Login -> First-Time Profile -> Auto-Fill      │
-│  ├── Menu Screen: 2-Col Mobile Grid + Colorful SVGs + Bottom Tab Switch  │
+│  ├── Auth Flow: Headerless Corporate Login -> Profile Setup -> Auto-Fill  │
+│  ├── Hub Screen: Chrome Pill Search + Filter Chips + 3-Col Shortcut Tiles│
+│  ├── Dashboard & KPI: Filter Logs (dashboard.js) + Weekly KPI (kpi.js)   │
 │  ├── Form Screen: Dynamic Cards + High-DPI Signature + Thumb Bottom Bar  │
-│  └── PWA: manifest.webmanifest + icon.png + Service Worker (v11)         │
+│  └── PWA: manifest.webmanifest + icon.png + Service Worker (v19)         │
 └───────────────────────────────────┬──────────────────────────────────────┘
                                     │ POST /api/gateway?portal=meram|hse
                                     ▼
@@ -150,3 +150,17 @@ Zero Harm/
 - [QA_DEPLOYMENT_AUDIT.md](./QA_DEPLOYMENT_AUDIT.md) — Laporan audit kesiapan QA & Project Manager.
 - [google_apps_script_ponytail_skill.md](./google_apps_script_ponytail_skill.md) — Standar engineering Ponytail.
 - [Google_Apps_Script_Consumer_Quotas_and_Limits_Reference-v2.md](./Google_Apps_Script_Consumer_Quotas_and_Limits_Reference-v2.md) — Referensi kuota resmi akun Consumer (`@gmail.com`).
+
+
+---
+
+## Cleanup & Bundle Optimization Guide (File Tidak Terpakai)
+
+Untuk menjaga repository ringan dan bebas file duplikat, berikut daftar file/folder yang **tidak dipakai saat runtime/deploy** dan aman untuk dihapus:
+
+| Target | Ukuran | Status | Keterangan |
+|---|---|---|---|
+| `UI UX Zero Harm/` (seluruh folder) | ~645 KB | **Aman dihapus** | Berisi prototype HTML (`code.html`) dan duplikat `package_lock_9ba3b3.json` (412 KB), `index_5b7706.html`, `icon_53080e.svg`, serta file `.md` hasil ekspor Stitch. Tidak pernah di-deploy oleh Wrangler. |
+| `public/icon.svg` | 1.1 KB | **Aman dihapus** | Seluruh HTML, manifest, SW, dan toast kini menggunakan `public/icon.png`. |
+| `FORM_VISUALS` di `public/js/renderer.js` | ~10 KB | **Legacy code** | Sudah digantikan oleh `HUB_TILE_META` (`Material Symbols Outlined`); blok `FORM_VISUALS` bisa dihapus jika tidak lagi dibutuhkan. |
+| `zero-harm-inspection-pwa.zip` (jika ada) | - | **Opsional** | Artefak build ZIP lokal; generate ulang kapan saja via `node build-zip.js`. |

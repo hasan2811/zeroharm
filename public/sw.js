@@ -1,7 +1,6 @@
-const APP_SHELL_CACHE = "zero-harm-shell-v11";
+const APP_SHELL_CACHE = "zero-harm-shell-v24";
 const APP_SHELL_ASSETS = [
   "/",
-  "/index.html",
   "/manifest.webmanifest",
   "/icon.png",
   "/css/app.css",
@@ -9,6 +8,8 @@ const APP_SHELL_ASSETS = [
   "/js/auth.js",
   "/js/config.js",
   "/js/api.js",
+  "/js/dashboard.js",
+  "/js/kpi.js",
   "/js/renderer.js",
   "/js/validator.js",
   "/js/signature.js",
@@ -16,6 +17,7 @@ const APP_SHELL_ASSETS = [
   "/js/data/master-data.js",
   "/js/data/meram-forms.js",
   "/js/data/hse-forms.js",
+  "/js/data/adnoc-forms.js",
 ];
 
 self.addEventListener("install", (event) => {
@@ -55,12 +57,29 @@ self.addEventListener("fetch", (event) => {
           }
           return networkRes;
         })
-        .catch(() => caches.match("/index.html"))
+        .catch(() => caches.match("/"))
     );
     return;
   }
 
   if (url.origin === self.location.origin) {
+    if (url.pathname === "/icon.png" || url.pathname.startsWith("/js/data/")) {
+      event.respondWith(
+        caches.match(req).then(
+          (cached) =>
+            cached ||
+            fetch(req).then((networkRes) => {
+              if (networkRes && networkRes.status === 200) {
+                const copy = networkRes.clone();
+                caches.open(APP_SHELL_CACHE).then((cache) => cache.put(req, copy));
+              }
+              return networkRes;
+            })
+        )
+      );
+      return;
+    }
+
     event.respondWith(
       fetch(req)
         .then((networkRes) => {

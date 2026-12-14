@@ -3,7 +3,8 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#1E8E61">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,87 +18,157 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/css/app.css">
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Source+Code+Pro:wght@500;600&display=swap"
+    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+    rel="stylesheet">
 
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
+            'adnoc-green': '#2EAD79',
+            'adnoc-navy': '#0C2340',
+            'adnoc-blue': '#2563EB',
+            'success': '#15803D',
+            'on-success': '#FFFFFF',
+            'success-container': '#DCFCE7',
+            'on-success-container': '#14532D',
+            'warning': '#B45309',
+            'warning-container': '#FEF3C7',
+            'on-warning-container': '#78350F',
+            'light-primary': '#006A45',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#0B8559',
+            'light-secondary-container': '#C3D8FE',
+            'light-on-secondary-container': '#1C314F',
+            'light-error': '#BA1A1A',
+            'light-error-container': '#FFDAD6',
+            'light-surface': '#F6FBF4',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#F0F5EF',
+            'light-surface-container': '#EAEFE9',
+            'light-on-surface': '#171D19',
+            'light-surface-variant': '#D9E6DB',
+            'light-on-surface-variant': '#3E4942',
+            'light-outline': '#6E7A71',
+            'light-outline-variant': '#BDCAC0',
             fresh: {
-              50: '#F2FBF6',
-              100: '#E2F7EC',
-              200: '#C3EDD8',
+              50: '#F6FBF4',
+              100: '#E1F7EC',
+              200: '#BDCAC0',
               500: '#2EAD79',
-              600: '#1E8E61',
-              700: '#17724E',
+              600: '#006A45',
+              700: '#005537',
               900: '#104A35',
             }
           },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'page-margin': '16px',
+            'touch-min': '48px',
+            'touch-comfortable': '56px',
+          },
           fontFamily: {
-            sans: ['Outfit', 'sans-serif'],
-            title: ['Plus Jakarta Sans', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'sans-serif'],
+            headline: ['"Plus Jakarta Sans"', 'sans-serif'],
+            title: ['"Plus Jakarta Sans"', 'sans-serif'],
+            body: ['"Instrument Sans"', 'sans-serif'],
+            sans: ['"Instrument Sans"', 'sans-serif'],
+            label: ['"Instrument Sans"', 'sans-serif'],
+            mono: ['"Source Code Pro"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+            'title-lg': ['17px', { lineHeight: '24px', fontWeight: '600' }],
+            'title-md': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+            'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+            'body-md': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+            'label-lg': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+            'label-md': ['13px', { lineHeight: '16px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+            'mono-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
           }
         }
       }
     };
   </script>
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
 </head>
 
-<body class="text-slate-900 pb-28 selection:bg-fresh-100">
+<body class="bg-light-surface text-light-on-surface font-body antialiased pb-28 selection:bg-fresh-100">
 
-  <!-- Top Header (Hidden on Login/Profile screens for clean focus) -->
-  <header id="appHeader" class="hidden bg-gradient-to-r from-fresh-900 via-fresh-700 to-fresh-600 text-white shadow-md sticky top-0 z-50 border-b border-fresh-500/30">
-    <div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-10 h-10 bg-white rounded-full p-0.5 flex items-center justify-center shadow-sm flex-shrink-0 overflow-hidden ring-2 ring-white/25">
-          <img src="/icon.png" alt="Zero Harm Logo" class="w-full h-full object-contain rounded-full">
-        </div>
-        <h1 class="text-base md:text-lg font-extrabold tracking-tight font-title leading-none truncate">ZERO HARM</h1>
-      </div>
+  <!-- Top Chrome-Style Bar (Hidden on Login/Profile Setup for clean focus) -->
+  <header id="appHeader"
+    class="hidden sticky top-0 z-50 bg-light-surface/95 backdrop-blur-md border-b border-light-outline-variant/60">
+    <div class="max-w-md md:max-w-2xl mx-auto px-page-margin py-gutter-sm flex items-center justify-between gap-2">
+      <button type="button" id="headerSitePillBtn" aria-label="Zero Harm Home"
+        class="inline-flex items-center gap-2 min-h-[40px] pl-1.5 pr-3 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container transition-colors">
+        <img src="/icon.png" alt="Zero Harm" class="w-7 h-7 rounded-full object-contain bg-white border border-light-outline-variant/60 flex-shrink-0">
+        <span id="headerSiteLabel" class="font-label text-label-sm font-semibold truncate max-w-[160px]">HABSHAN 5
+          GF</span>
+      </button>
 
-      <div class="flex items-center gap-2.5 flex-shrink-0">
+      <div class="flex items-center gap-1.5 flex-shrink-0">
         <button type="button" id="installPwaBtn"
-          class="hidden min-h-[36px] px-3 py-1.5 bg-white text-fresh-900 hover:bg-fresh-50 rounded-full text-xs font-extrabold items-center gap-1.5 shadow-sm transition-all active:scale-95">
+          class="hidden min-h-[36px] px-3 py-1 bg-light-surface-container-low border border-light-outline-variant text-light-primary hover:bg-light-surface-container rounded-full text-xs font-bold items-center gap-1.5 transition-all active:scale-95">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">install_mobile</span>
           <span>Install</span>
         </button>
 
         <!-- Avatar Dropdown Trigger (Shown when logged in) -->
         <div id="userMenuWrapper" class="hidden relative">
           <button type="button" id="userAvatarBtn" aria-haspopup="true" aria-expanded="false" aria-label="Account menu"
-            class="relative w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 border-2 border-white/40 flex items-center justify-center text-white font-extrabold text-sm shadow-sm transition-all active:scale-95 focus:outline-none focus:ring-4 focus:ring-white/30">
+            class="relative w-10 h-10 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-headline text-label-md shadow-sm transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-light-primary">
             <span id="userAvatarInitials">ZH</span>
-            <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-fresh-700" aria-hidden="true"></span>
+            <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-success border-2 border-light-surface"
+              aria-hidden="true"></span>
           </button>
 
           <!-- Floating Account Menu -->
           <div id="userMenuDropdown" role="menu"
-            class="hidden absolute right-0 mt-2.5 w-52 bg-white rounded-2xl shadow-2xl border border-slate-100 py-1.5 text-slate-800 z-50 animate-fade-scale-in origin-top-right">
-            <div class="px-4 py-2.5 border-b border-slate-100">
-              <p id="menuUserName" class="text-xs font-extrabold text-slate-900 truncate">Inspector</p>
-              <p id="menuUserRole" class="text-[11px] font-semibold text-fresh-600 truncate">HSE Team</p>
+            class="hidden absolute right-0 mt-2 w-60 bg-light-surface-container-lowest rounded-2xl shadow-xl border border-light-outline-variant py-2 text-light-on-surface z-50 animate-fade-scale-in origin-top-right">
+            <div class="px-4 py-2.5 border-b border-light-outline-variant/60">
+              <p id="menuUserName" class="text-title-md font-headline text-light-on-surface truncate">Inspector</p>
+              <p id="menuUserRole" class="text-body-sm text-light-primary font-semibold truncate">HSE Team</p>
             </div>
             <button type="button" id="openProfileBtn" role="menuitem"
-              class="w-full px-4 py-2.5 text-left text-sm font-bold text-slate-700 hover:bg-fresh-50 hover:text-fresh-900 flex items-center gap-2.5 transition-colors">
-              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
-              </svg>
-              <span>Profile</span>
+              class="w-full px-4 py-2.5 text-left text-body-md font-semibold text-light-on-surface hover:bg-light-surface-container-low flex items-center gap-2.5 transition-colors">
+              <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant"
+                aria-hidden="true">person</span>
+              <span>Profile &amp; Weekly KPI</span>
             </button>
             <button type="button" id="openSupportBtn" role="menuitem"
-              class="w-full px-4 py-2.5 text-left text-sm font-bold text-slate-700 hover:bg-fresh-50 hover:text-fresh-900 flex items-center gap-2.5 transition-colors">
-              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"/>
-              </svg>
-              <span>Support</span>
+              class="w-full px-4 py-2.5 text-left text-body-md font-semibold text-light-on-surface hover:bg-light-surface-container-low flex items-center gap-2.5 transition-colors">
+              <span class="material-symbols-outlined text-[18px] text-light-primary"
+                aria-hidden="true">support_agent</span>
+              <span>WhatsApp Support</span>
             </button>
-            <div class="my-1 border-t border-slate-100"></div>
+            <div class="my-1 border-t border-light-outline-variant/60"></div>
             <button type="button" id="logoutBtn" role="menuitem"
-              class="w-full px-4 py-2.5 text-left text-sm font-bold text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 transition-colors">
-              <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
-              </svg>
+              class="w-full px-4 py-2.5 text-left text-body-md font-semibold text-light-error hover:bg-light-error-container/40 flex items-center gap-2.5 transition-colors">
+              <span class="material-symbols-outlined text-[18px] text-light-error" aria-hidden="true">logout</span>
               <span>Logout</span>
             </button>
           </div>
@@ -113,16 +184,19 @@
     <div class="max-w-3xl mx-auto px-4 py-2.5">
       <div class="flex items-center justify-between gap-2 mb-2">
         <div class="flex items-center gap-2 min-w-0">
-          <span id="formTitleIndicator" class="text-sm font-extrabold text-fresh-900 tracking-tight font-title truncate">Inspection Checklist</span>
-          <span id="progressText" class="px-2.5 py-0.5 rounded-full bg-fresh-50 border border-fresh-200 text-[11px] font-extrabold text-fresh-700 whitespace-nowrap">0% Complete</span>
+          <span id="formTitleIndicator"
+            class="text-sm font-extrabold text-fresh-900 tracking-tight font-title truncate">Inspection Checklist</span>
+          <span id="progressText"
+            class="px-2.5 py-0.5 rounded-full bg-fresh-50 border border-fresh-200 text-[11px] font-mono font-bold text-fresh-700 whitespace-nowrap">0%</span>
         </div>
-        <button type="button" id="topFixBtn"
-          class="inline-flex min-h-[34px] px-3 py-1 rounded-full border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-extrabold items-center gap-1.5 transition-all active:scale-95 whitespace-nowrap flex-shrink-0">
+        <button type="button" id="topFixBtn" aria-label="Jump to next empty field"
+          class="inline-flex min-h-[34px] px-3 py-1 rounded-full border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-mono font-extrabold items-center gap-1.5 transition-all active:scale-95 whitespace-nowrap flex-shrink-0">
           <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
-          <span>Next Empty</span>
+          <span>0</span>
         </button>
       </div>
-      <div class="w-full bg-fresh-100 h-2 rounded-full overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="w-full bg-fresh-100 h-2 rounded-full overflow-hidden" role="progressbar" aria-valuemin="0"
+        aria-valuemax="100" aria-valuenow="0">
         <div id="progressBar" class="bg-fresh-500 h-full w-0 transition-all duration-300 ease-out rounded-full"></div>
       </div>
     </div>
@@ -135,105 +209,132 @@
 
   <main class="max-w-3xl mx-auto p-4 md:p-6 mt-1">
 
-    <!-- LOGIN SCREEN (Whitelist Access from Sheet `user`) -->
-    <section id="loginView" class="hidden max-w-md mx-auto mt-6 animate-fade-in">
-      <div class="bg-white p-6 md:p-8 rounded-3xl shadow-md border border-fresh-100">
-        <div class="flex flex-col items-center text-center mb-6">
-          <div class="w-16 h-16 bg-fresh-50 rounded-full p-1 border-2 border-fresh-200 mb-3 overflow-hidden">
-            <img src="/icon.png" alt="Zero Harm" class="w-full h-full object-contain rounded-full">
+    <!-- HEADERLESS CORPORATE LOGIN SCREEN (Matches UI UX Zero Harm) -->
+    <section id="loginView"
+      class="hidden min-h-[calc(100vh-48px)] flex flex-col justify-between max-w-md mx-auto py-4 animate-fade-in">
+      <div class="flex-1 flex flex-col justify-center gap-gutter-lg">
+        <div class="text-center flex flex-col items-center gap-gutter-sm">
+          <img src="/icon.png" alt="Zero Harm emblem" class="w-20 h-20 object-contain rounded-full">
+          <div>
+            <h1 class="font-headline text-display-lg-mobile text-light-on-surface">Zero Harm</h1>
+            <p class="text-body-md text-light-on-surface-variant">Digital Site &amp; HSE Inspection Suite</p>
           </div>
-          <h2 class="text-xl font-extrabold text-fresh-900 font-title">Sign In to Zero Harm</h2>
-          <p class="text-xs font-medium text-slate-500 mt-1">Authorized personnel only. Use your registered email &amp; password.</p>
         </div>
 
-        <form id="loginForm" class="space-y-4">
-          <div>
-            <label for="login_email" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Email *</label>
-            <input type="email" id="login_email" required autocomplete="email" placeholder="name@company.com"
-              class="w-full p-3.5 min-h-[52px] border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:ring-4 focus:ring-fresh-500/20 focus:border-fresh-500 outline-none text-base font-semibold text-slate-800">
-          </div>
-          <div>
-            <label for="login_password" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Password *</label>
-            <div class="relative">
-              <input type="password" id="login_password" required autocomplete="current-password" placeholder="Enter password"
-                class="w-full p-3.5 pr-12 min-h-[52px] border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:ring-4 focus:ring-fresh-500/20 focus:border-fresh-500 outline-none text-base font-semibold text-slate-800">
-              <button type="button" id="toggleLoginPassBtn" aria-label="Show password"
-                class="absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-400 hover:text-fresh-700">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/>
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                </svg>
-              </button>
-            </div>
-          </div>
-          <p id="loginErrorMsg" class="hidden text-xs font-bold text-rose-700 bg-rose-50 border-l-4 border-rose-500 rounded-xl p-3"></p>
-          <button type="submit" id="loginSubmitBtn"
-            class="w-full min-h-[56px] bg-gradient-to-r from-fresh-500 to-fresh-600 hover:from-fresh-600 hover:to-fresh-700 text-white font-extrabold rounded-2xl shadow-lg shadow-fresh-600/25 text-base transition-all active:scale-[0.98]">
-            Sign In
-          </button>
-        </form>
+        <article
+          class="bg-light-surface-container-lowest border border-light-outline-variant rounded-2xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <header class="flex flex-col items-center text-center gap-gutter-xs">
+            <h2 class="font-headline text-headline-md text-light-on-surface">Inspector Sign In</h2>
+            <p class="text-body-sm text-light-on-surface-variant">Authorized ADNOC &amp; MERAM whitelist access only</p>
+          </header>
 
-        <!-- Login PWA Install & Support Actions -->
-        <div class="mt-5 pt-4 border-t border-slate-100 space-y-2.5">
-          <button type="button" id="loginInstallPwaBtn"
-            class="hidden w-full min-h-[48px] px-4 bg-fresh-50 hover:bg-fresh-100 text-fresh-900 border-2 border-fresh-200 rounded-2xl text-sm font-extrabold items-center justify-center gap-2 transition-all active:scale-[0.98]">
-            <svg class="w-5 h-5 text-fresh-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
-            </svg>
-            <span>Install Zero Harm App</span>
-          </button>
+          <form id="loginForm" class="flex flex-col gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface">Work Email</span>
+              <div class="relative flex items-center">
+                <span aria-hidden="true"
+                  class="material-symbols-outlined text-[20px] text-light-on-surface-variant absolute left-gutter-md pointer-events-none">mail</span>
+                <input type="email" id="login_email" inputmode="email" autocomplete="email" placeholder="name@adnoc.ae"
+                  required
+                  class="w-full min-h-touch-min pl-11 pr-gutter-md rounded-xl bg-light-surface-container-lowest border border-light-outline text-body-lg text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+              </div>
+            </label>
 
-          <button type="button" id="loginSupportBtn"
-            class="w-full min-h-[42px] px-3 text-xs font-bold text-slate-500 hover:text-fresh-700 flex items-center justify-center gap-1.5 transition-colors">
-            <svg class="w-4 h-4 text-fresh-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"/>
-            </svg>
-            <span>Need help? Contact Support</span>
-          </button>
-        </div>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface">Password</span>
+              <div class="relative flex items-center">
+                <span aria-hidden="true"
+                  class="material-symbols-outlined text-[20px] text-light-on-surface-variant absolute left-gutter-md pointer-events-none">lock</span>
+                <input type="password" id="login_password" autocomplete="current-password"
+                  placeholder="Enter your password" required
+                  class="w-full min-h-touch-min pl-11 pr-12 rounded-xl bg-light-surface-container-lowest border border-light-outline text-body-lg text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+                <button type="button" id="toggleLoginPassBtn" aria-label="Show password"
+                  class="absolute right-1 w-touch-min h-touch-min inline-flex items-center justify-center rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+            </label>
+
+            <p id="loginErrorMsg"
+              class="hidden text-xs font-bold text-rose-700 bg-rose-50 border-l-4 border-rose-500 rounded-xl p-3"></p>
+
+            <button type="submit" id="loginSubmitBtn"
+              class="w-full min-h-touch-comfortable px-gutter-lg rounded-xl bg-light-primary text-light-on-primary font-headline text-label-lg inline-flex items-center justify-center gap-gutter-sm hover:bg-light-primary-container active:scale-[0.98] transition-all">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">login</span>
+              <span>Sign In to Zero Harm</span>
+            </button>
+          </form>
+
+          <div class="pt-gutter-sm border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+            <button type="button" id="loginInstallPwaBtn"
+              class="hidden w-full min-h-touch-min px-gutter-md rounded-xl bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-headline text-label-md items-center justify-center gap-gutter-xs hover:bg-light-surface-container">
+              <span class="material-symbols-outlined text-[18px] text-light-primary"
+                aria-hidden="true">install_mobile</span>
+              <span>Install Zero Harm App</span>
+            </button>
+
+            <button type="button" id="loginSupportBtn"
+              class="inline-flex items-center justify-center gap-gutter-xs min-h-[36px] text-light-primary hover:underline">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">support_agent</span>
+              <span class="font-label text-label-md">Need access? Contact HSE Support</span>
+            </button>
+          </div>
+        </article>
       </div>
 
-      <p class="text-center text-[11px] font-bold text-slate-400 mt-5">
-        &copy; <span class="copyright-year">2026</span> MERAM Zero Harm &bull; v1.0
-      </p>
+      <footer class="text-center pt-gutter-lg pb-gutter-sm">
+        <p class="font-label text-label-sm text-light-on-surface-variant">
+          &copy; <span class="copyright-year">2026</span> MERAM Zero Harm &bull; v1.0
+        </p>
+      </footer>
     </section>
 
     <!-- FIRST-TIME PROFILE COMPLETION SCREEN -->
     <section id="profileSetupView" class="hidden max-w-md mx-auto mt-4 animate-fade-in">
       <div class="bg-white p-6 md:p-7 rounded-3xl shadow-md border border-fresh-100">
         <div class="mb-5 border-b border-fresh-100 pb-4">
-          <span class="inline-block px-2.5 py-1 rounded-full bg-fresh-50 text-fresh-700 border border-fresh-200 text-[11px] font-extrabold uppercase tracking-wider mb-2">First-Time Setup</span>
+          <span
+            class="inline-block px-2.5 py-1 rounded-full bg-fresh-50 text-fresh-700 border border-fresh-200 text-[11px] font-extrabold uppercase tracking-wider mb-2">First-Time
+            Setup</span>
           <h2 class="text-xl font-extrabold text-fresh-900 font-title">Complete Your Profile</h2>
-          <p class="text-xs font-medium text-slate-500 mt-1">Fill in your details once to activate your inspection account (<span id="profileEmailBadge" class="font-bold text-fresh-700"></span>).</p>
+          <p class="text-xs font-medium text-slate-500 mt-1">Fill in your details once to activate your inspection
+            account (<span id="profileEmailBadge" class="font-bold text-fresh-700"></span>).</p>
         </div>
 
         <form id="profileSetupForm" class="space-y-4">
           <div>
-            <label for="profile_name" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Full Name *</label>
+            <label for="profile_name"
+              class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Full Name *</label>
             <input type="text" id="profile_name" required placeholder="Your Full Name"
               class="w-full p-3.5 min-h-[52px] border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:border-fresh-500 outline-none text-base font-semibold text-slate-800">
           </div>
           <div>
-            <label for="profile_role" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Role / Designation *</label>
+            <label for="profile_role"
+              class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Role / Designation
+              *</label>
             <input type="text" id="profile_role" required placeholder="e.g. HSE Officer / Site Inspector"
               class="w-full p-3.5 min-h-[52px] border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:border-fresh-500 outline-none text-base font-semibold text-slate-800">
           </div>
           <div>
-            <label for="profile_company" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Company *</label>
+            <label for="profile_company"
+              class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Company *</label>
             <select id="profile_company" required
               class="w-full p-3.5 min-h-[52px] border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:border-fresh-500 outline-none text-base font-semibold text-slate-800 cursor-pointer"></select>
           </div>
           <div>
-            <label for="profile_location" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Assigned Location *</label>
+            <label for="profile_location"
+              class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Assigned Location *</label>
             <select id="profile_location" required
               class="w-full p-3.5 min-h-[52px] border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:border-fresh-500 outline-none text-base font-semibold text-slate-800 cursor-pointer"></select>
           </div>
           <div>
-            <label for="profile_contact" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Contact / Phone *</label>
+            <label for="profile_contact"
+              class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Contact / Phone *</label>
             <input type="tel" id="profile_contact" required placeholder="e.g. +971 50 123 4567"
               class="w-full p-3.5 min-h-[52px] border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:border-fresh-500 outline-none text-base font-semibold text-slate-800">
           </div>
-          <p id="profileErrorMsg" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-3"></p>
+          <p id="profileErrorMsg"
+            class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-3"></p>
           <button type="submit" id="profileSubmitBtn"
             class="w-full min-h-[56px] bg-gradient-to-r from-fresh-500 to-fresh-600 hover:from-fresh-600 hover:to-fresh-700 text-white font-extrabold rounded-2xl shadow-lg shadow-fresh-600/25 text-base transition-all active:scale-[0.98]">
             Save Profile &amp; Continue
@@ -242,39 +343,58 @@
       </div>
     </section>
 
-    <!-- MENU SCREEN (App-like View Switching) -->
+    <!-- MENU SCREEN (Chrome-Style Inspection Hub matching UI UX Zero Harm) -->
     <section id="menuView" aria-labelledby="selectionTitle" class="hidden space-y-5 animate-fade-in">
-      <div class="bg-white p-5 md:p-6 rounded-3xl shadow-sm border border-fresh-100">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-          <div>
-            <h2 id="selectionTitle" class="text-base font-extrabold text-fresh-900 font-title">Select Inspection Checklist</h2>
-            <p class="text-xs font-medium text-slate-500 mt-0.5">Choose a category below or search by checklist name.</p>
-          </div>
-          <div class="relative w-full sm:w-56">
-            <label for="checklistSearch" class="sr-only">Search checklist</label>
-            <input type="search" id="checklistSearch" placeholder="Search checklist..."
-              class="w-full py-3 pl-9 pr-3 text-base font-semibold border-2 border-fresh-100 rounded-xl bg-fresh-50/50 focus:bg-white focus:border-fresh-500 outline-none transition-all">
-            <svg class="w-4 h-4 text-fresh-600 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/>
-            </svg>
+      <div class="flex flex-col items-center gap-gutter-md pt-gutter-xs">
+        <div class="text-center flex flex-col items-center gap-gutter-xs">
+          <img src="/icon.png" alt="Zero Harm emblem" class="w-16 h-16 object-contain rounded-full">
+          <h2 id="selectionTitle" class="font-headline text-display-lg-mobile text-light-on-surface">Zero Harm</h2>
+          <p class="text-body-sm text-light-on-surface-variant">Unified Site &amp; HSE Digital Inspection Suite</p>
+        </div>
+
+        <!-- Chrome-Style Pill Search Input -->
+        <div class="w-full max-w-lg">
+          <label for="checklistSearch" class="sr-only">Search 20 checklists or permit code</label>
+          <div class="relative flex items-center">
+            <span aria-hidden="true"
+              class="material-symbols-outlined text-[22px] text-light-on-surface-variant absolute left-gutter-md pointer-events-none">search</span>
+            <input type="search" id="checklistSearch" placeholder="Search 20 checklists or permit..."
+              class="w-full min-h-touch-comfortable pl-12 pr-4 rounded-full bg-light-surface-container-low border border-light-outline-variant text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none transition-colors">
           </div>
         </div>
 
-        <!-- Unified Category Tabs (Desktop/Tablet) -->
+        <!-- Horizontal Filter Chips (All / MERAM / HSE LSR) -->
         <div id="portalTabs" role="tablist" aria-label="Inspection Portals"
-          class="hidden sm:flex p-1.5 bg-fresh-50 rounded-2xl border border-fresh-100 gap-1.5 mb-5"></div>
-
-        <!-- Honest Notice Banner for HSE LSR when cheklist2.html source is not yet imported -->
-        <div id="hseImportNotice" class="hidden mb-5 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold leading-relaxed">
-          <p class="font-extrabold mb-1">Portal 2 (HSE LSR) Questions Not Yet Imported</p>
-          <p>These 10 HSE LSR forms are already wired in the unified gateway and router, awaiting the exact question list from <code>cheklist2.html</code> into <code>public/js/data/hse-forms.js</code> so production Google Sheets mapping stays 100% accurate.</p>
-        </div>
-
-        <!-- Dynamic Checklist Cards Grid (2 columns on mobile for comfortable thumb reach) -->
-        <div id="checklistGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5" role="group" aria-label="Inspection Checklists"></div>
+          class="w-full max-w-lg flex items-center gap-gutter-xs overflow-x-auto flex-nowrap py-gutter-xs"></div>
       </div>
 
-      <p class="text-center text-[11px] font-bold text-slate-400 pb-2">
+      <div id="hseImportNotice"
+        class="hidden mb-5 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold leading-relaxed">
+        <p class="font-extrabold mb-1">Portal 2 (HSE LSR) Questions Not Yet Imported</p>
+        <p>These 10 HSE LSR forms are already wired in the unified gateway and router.</p>
+      </div>
+
+      <!-- 3-Column Chrome Mobile Shortcut Tiles -->
+      <div id="checklistGrid" class="grid grid-cols-3 gap-gutter-sm items-stretch" role="group"
+        aria-label="Inspection Checklists"></div>
+
+      <p class="text-center text-[11px] font-bold text-light-on-surface-variant pb-2">
+        &copy; <span class="copyright-year">2026</span> MERAM Zero Harm &bull; v1.0
+      </p>
+    </section>
+
+    <!-- DASHBOARD & FILTER VIEW -->
+    <section id="dashboardView" class="hidden animate-fade-in">
+      <div id="dashboardContainer"></div>
+      <p class="text-center text-[11px] font-bold text-slate-400 mt-5 pb-2">
+        &copy; <span class="copyright-year">2026</span> MERAM Zero Harm &bull; v1.0
+      </p>
+    </section>
+
+    <!-- PROFILE & WEEKLY KPI VIEW -->
+    <section id="profileView" class="hidden animate-fade-in">
+      <div id="profileKpiContainer"></div>
+      <p class="text-center text-[11px] font-bold text-slate-400 mt-5 pb-2">
         &copy; <span class="copyright-year">2026</span> MERAM Zero Harm &bull; v1.0
       </p>
     </section>
@@ -289,7 +409,8 @@
           <div class="flex items-center gap-3 border-b border-fresh-100 pb-3.5 mb-4">
             <span class="p-2 bg-fresh-50 text-fresh-600 rounded-xl" aria-hidden="true">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0"/>
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0" />
               </svg>
             </span>
             <h2 class="text-base font-bold text-fresh-900 font-title">General Information</h2>
@@ -297,44 +418,56 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label for="meta_date" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Date *</label>
+              <label for="meta_date" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Date
+                *</label>
               <input type="date" id="meta_date" name="meta_date" required
                 class="w-full p-3.5 min-h-[52px] border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:ring-4 focus:ring-fresh-500/20 focus:border-fresh-500 outline-none transition-all text-base font-semibold text-slate-800">
             </div>
 
             <div>
-              <label for="meta_contractor" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Contractor / Subcontractor *</label>
+              <label for="meta_contractor"
+                class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Contractor /
+                Subcontractor *</label>
               <select id="meta_contractor" name="meta_contractor" required
                 class="w-full p-3.5 min-h-[52px] border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:ring-4 focus:ring-fresh-500/20 focus:border-fresh-500 outline-none transition-all text-base font-semibold text-slate-800 cursor-pointer"></select>
             </div>
 
             <div>
-              <label for="meta_location" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Location / Area *</label>
+              <label for="meta_location"
+                class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Location / Area *</label>
               <select id="meta_location" name="meta_location" required
                 class="w-full p-3.5 min-h-[52px] border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:ring-4 focus:ring-fresh-500/20 focus:border-fresh-500 outline-none transition-all text-base font-semibold text-slate-800 cursor-pointer"></select>
             </div>
 
             <div id="specificLocationWrapper" class="hidden animate-fade-in">
-              <label for="meta_specificLocation" class="block text-xs font-bold text-fresh-700 uppercase tracking-wider mb-1.5">Specific Location / Exact Spot</label>
-              <input type="text" id="meta_specificLocation" name="meta_specificLocation" placeholder="e.g. Gate 3, Unit 24, Laydown B"
+              <label for="meta_specificLocation"
+                class="block text-xs font-bold text-fresh-700 uppercase tracking-wider mb-1.5">Specific Location / Exact
+                Spot</label>
+              <input type="text" id="meta_specificLocation" name="meta_specificLocation"
+                placeholder="e.g. Gate 3, Unit 24, Laydown B"
                 class="w-full p-3.5 min-h-[52px] border-2 border-fresh-200 rounded-xl bg-fresh-50/40 focus:bg-white focus:ring-4 focus:ring-fresh-500/20 focus:border-fresh-500 outline-none transition-all text-base font-semibold text-slate-800 placeholder-slate-400">
             </div>
 
             <div>
-              <label for="meta_conductedBy" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Conducted / Inspected By *</label>
-              <input type="text" id="meta_conductedBy" name="meta_conductedBy" required placeholder="Inspector Full Name"
+              <label for="meta_conductedBy"
+                class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Conducted / Inspected By
+                *</label>
+              <input type="text" id="meta_conductedBy" name="meta_conductedBy" required
+                placeholder="Inspector Full Name"
                 class="w-full p-3.5 min-h-[52px] border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:ring-4 focus:ring-fresh-500/20 focus:border-fresh-500 outline-none transition-all text-base font-semibold text-slate-800 placeholder-slate-400">
             </div>
           </div>
         </fieldset>
 
         <!-- Conditional Vehicle Metadata -->
-        <fieldset id="vehicleDetailsSection" class="hidden bg-white p-5 md:p-6 rounded-3xl shadow-sm border border-fresh-100 animate-fade-in">
+        <fieldset id="vehicleDetailsSection"
+          class="hidden bg-white p-5 md:p-6 rounded-3xl shadow-sm border border-fresh-100 animate-fade-in">
           <legend class="sr-only">Vehicle & Driver Details</legend>
           <div class="flex items-center gap-3 border-b border-fresh-100 pb-3.5 mb-4">
             <span class="p-2 bg-fresh-50 text-fresh-600 rounded-xl" aria-hidden="true">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 17h.01M16 17h.01M3 11l1.5-5A2 2 0 016.4 4h11.2a2 2 0 011.9 1.4L21 11M3 11h18M3 11v6a1 1 0 001 1h1a2 2 0 104 0h6a2 2 0 104 0h1a1 1 0 001-1v-6"/>
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M8 17h.01M16 17h.01M3 11l1.5-5A2 2 0 016.4 4h11.2a2 2 0 011.9 1.4L21 11M3 11h18M3 11v6a1 1 0 001 1h1a2 2 0 104 0h6a2 2 0 104 0h1a1 1 0 001-1v-6" />
               </svg>
             </span>
             <h2 class="text-base font-bold text-fresh-900 font-title">Vehicle & Driver Details</h2>
@@ -342,17 +475,22 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label for="meta_driverName" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Driver Name *</label>
+              <label for="meta_driverName"
+                class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Driver Name *</label>
               <input type="text" id="meta_driverName" name="meta_driverName" placeholder="Driver Full Name"
                 class="w-full p-3.5 border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:ring-4 focus:ring-fresh-500/20 focus:border-fresh-500 outline-none transition-all text-[15px] font-semibold text-slate-800">
             </div>
             <div>
-              <label for="meta_vehicleReg" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Vehicle Reg. No. *</label>
+              <label for="meta_vehicleReg"
+                class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Vehicle Reg. No.
+                *</label>
               <input type="text" id="meta_vehicleReg" name="meta_vehicleReg" placeholder="e.g. AUH 12345"
                 class="w-full p-3.5 border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:ring-4 focus:ring-fresh-500/20 focus:border-fresh-500 outline-none transition-all text-[15px] font-semibold text-slate-800 uppercase">
             </div>
             <div>
-              <label for="meta_kilometer" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Kilometer (Odometer) *</label>
+              <label for="meta_kilometer"
+                class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Kilometer (Odometer)
+                *</label>
               <input type="text" inputmode="numeric" id="meta_kilometer" name="meta_kilometer" placeholder="e.g. 45200"
                 class="w-full p-3.5 border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:ring-4 focus:ring-fresh-500/20 focus:border-fresh-500 outline-none transition-all text-[15px] font-semibold text-slate-800">
             </div>
@@ -360,12 +498,14 @@
         </fieldset>
 
         <!-- Conditional PTW & JSA/FRA Metadata -->
-        <fieldset id="ptwDetailsSection" class="hidden bg-white p-5 md:p-6 rounded-3xl shadow-sm border border-fresh-100 animate-fade-in">
+        <fieldset id="ptwDetailsSection"
+          class="hidden bg-white p-5 md:p-6 rounded-3xl shadow-sm border border-fresh-100 animate-fade-in">
           <legend class="sr-only">PTW & JSA/FRA Details</legend>
           <div class="flex items-center gap-3 border-b border-fresh-100 pb-3.5 mb-4">
             <span class="p-2 bg-fresh-50 text-fresh-600 rounded-xl" aria-hidden="true">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
               </svg>
             </span>
             <h2 class="text-base font-bold text-fresh-900 font-title">PTW & Work Details</h2>
@@ -373,63 +513,83 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label for="meta_reportNo" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Report No. *</label>
+              <label for="meta_reportNo"
+                class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Report No. *</label>
               <input type="text" id="meta_reportNo" placeholder="e.g. RPT-001"
                 class="w-full p-3.5 border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:border-fresh-500 outline-none text-[15px] font-semibold">
             </div>
             <div>
-              <label for="meta_permitNo" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Permit No. *</label>
+              <label for="meta_permitNo"
+                class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Permit No. *</label>
               <input type="text" id="meta_permitNo" placeholder="e.g. PTW-2026-123"
                 class="w-full p-3.5 border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:border-fresh-500 outline-none text-[15px] font-semibold">
             </div>
             <div>
-              <label for="meta_permitType" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Permit Type *</label>
+              <label for="meta_permitType"
+                class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Permit Type *</label>
               <input type="text" id="meta_permitType" list="permitTypeOptions" placeholder="e.g. HWP / CWP"
                 class="w-full p-3.5 border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:border-fresh-500 outline-none text-[15px] font-semibold uppercase">
               <datalist id="permitTypeOptions"></datalist>
             </div>
             <div>
-              <label for="meta_designation" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Inspector Designation</label>
+              <label for="meta_designation"
+                class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Inspector
+                Designation</label>
               <input type="text" id="meta_designation" placeholder="e.g. HSE Officer"
                 class="w-full p-3.5 border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:border-fresh-500 outline-none text-[15px] font-semibold">
             </div>
             <div class="sm:col-span-2">
-              <label for="meta_workDesc" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Work Description *</label>
+              <label for="meta_workDesc"
+                class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Work Description
+                *</label>
               <input type="text" id="meta_workDesc" placeholder="Brief description of permitted work"
                 class="w-full p-3.5 border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:border-fresh-500 outline-none text-[15px] font-semibold">
             </div>
             <div>
-              <label for="meta_paName" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Performing Authority (PA)</label>
+              <label for="meta_paName"
+                class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Performing Authority
+                (PA)</label>
               <input type="text" id="meta_paName" placeholder="PA Name"
                 class="w-full p-3.5 border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:border-fresh-500 outline-none text-[15px] font-semibold">
             </div>
             <div>
-              <label for="meta_aaName" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Area Authority (AA)</label>
+              <label for="meta_aaName"
+                class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Area Authority
+                (AA)</label>
               <input type="text" id="meta_aaName" placeholder="AA Name"
                 class="w-full p-3.5 border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:border-fresh-500 outline-none text-[15px] font-semibold">
             </div>
             <div>
-              <label for="meta_piName" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Permit Issuer (PI)</label>
+              <label for="meta_piName"
+                class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Permit Issuer
+                (PI)</label>
               <input type="text" id="meta_piName" placeholder="PI Name"
                 class="w-full p-3.5 border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:border-fresh-500 outline-none text-[15px] font-semibold">
             </div>
             <div>
-              <label for="meta_jpName" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Job Performer (JP)</label>
+              <label for="meta_jpName"
+                class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Job Performer
+                (JP)</label>
               <input type="text" id="meta_jpName" placeholder="JP Name"
                 class="w-full p-3.5 border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:border-fresh-500 outline-none text-[15px] font-semibold">
             </div>
             <div>
-              <label for="meta_subcontractor" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Subcontractor</label>
+              <label for="meta_subcontractor"
+                class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Subcontractor</label>
               <input type="text" id="meta_subcontractor" placeholder="Subcontractor Name"
                 class="w-full p-3.5 border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:border-fresh-500 outline-none text-[15px] font-semibold">
             </div>
             <div>
-              <label for="meta_inspector2Name" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Inspector 2 Name (Optional)</label>
+              <label for="meta_inspector2Name"
+                class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Inspector 2 Name
+                (Optional)</label>
               <input type="text" id="meta_inspector2Name" placeholder="Audit Team Member 2"
                 class="w-full p-3.5 border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:border-fresh-500 outline-none text-[15px] font-semibold">
             </div>
             <div class="sm:col-span-2">
-              <label for="meta_inspector2Designation" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Inspector 2 Designation (Optional)</label>
+              <label for="meta_inspector2Designation"
+                class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Inspector 2 Designation
+                (Optional)</label>
               <input type="text" id="meta_inspector2Designation" placeholder="Role / Designation"
                 class="w-full p-3.5 border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:border-fresh-500 outline-none text-[15px] font-semibold">
             </div>
@@ -450,9 +610,12 @@
             </span>
           </div>
 
-          <div class="relative border-2 border-dashed border-fresh-200 rounded-2xl overflow-hidden bg-white hover:bg-fresh-50/30 transition-colors cursor-crosshair">
-            <canvas id="signatureCanvas" class="w-full h-44 touch-none block relative z-10 bg-transparent" aria-label="Inspector Digital Signature Canvas" tabindex="0"></canvas>
-            <div id="signaturePlaceholder" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-20 transition-opacity duration-300 text-slate-400">
+          <div
+            class="relative border-2 border-dashed border-fresh-200 rounded-2xl overflow-hidden bg-white hover:bg-fresh-50/30 transition-colors cursor-crosshair">
+            <canvas id="signatureCanvas" class="w-full h-44 touch-none block relative z-10 bg-transparent"
+              aria-label="Inspector Digital Signature Canvas" tabindex="0"></canvas>
+            <div id="signaturePlaceholder"
+              class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-20 transition-opacity duration-300 text-slate-400">
               <span class="text-[13px] font-bold">Inspector: Sign here with finger or stylus</span>
               <div class="w-3/4 border-b-2 border-slate-200 border-dashed mt-8 opacity-60"></div>
             </div>
@@ -471,7 +634,8 @@
         </div>
 
         <!-- Conditional Driver Signature (Vehicle Only) -->
-        <div id="driverSignatureSection" class="hidden bg-white p-5 md:p-6 rounded-3xl shadow-sm border border-fresh-100 animate-fade-in">
+        <div id="driverSignatureSection"
+          class="hidden bg-white p-5 md:p-6 rounded-3xl shadow-sm border border-fresh-100 animate-fade-in">
           <div class="flex items-center justify-between border-b border-fresh-100 pb-3.5 mb-4">
             <h2 class="text-base font-bold text-fresh-900 font-title">Driver Signature</h2>
             <span id="driverSignatureStatus"
@@ -481,9 +645,12 @@
             </span>
           </div>
 
-          <div class="relative border-2 border-dashed border-fresh-200 rounded-2xl overflow-hidden bg-white hover:bg-fresh-50/30 transition-colors cursor-crosshair">
-            <canvas id="driverSignatureCanvas" class="w-full h-44 touch-none block relative z-10 bg-transparent" aria-label="Driver Digital Signature Canvas" tabindex="0"></canvas>
-            <div id="driverSignaturePlaceholder" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-20 transition-opacity duration-300 text-slate-400">
+          <div
+            class="relative border-2 border-dashed border-fresh-200 rounded-2xl overflow-hidden bg-white hover:bg-fresh-50/30 transition-colors cursor-crosshair">
+            <canvas id="driverSignatureCanvas" class="w-full h-44 touch-none block relative z-10 bg-transparent"
+              aria-label="Driver Digital Signature Canvas" tabindex="0"></canvas>
+            <div id="driverSignaturePlaceholder"
+              class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-20 transition-opacity duration-300 text-slate-400">
               <span class="text-[13px] font-bold">Driver: Sign here with finger or stylus</span>
               <div class="w-3/4 border-b-2 border-slate-200 border-dashed mt-8 opacity-60"></div>
             </div>
@@ -502,7 +669,8 @@
         </div>
 
         <!-- Conditional Optional Inspector 2 Signature (PTW JSA/FRA Only) -->
-        <div id="inspector2SignatureSection" class="hidden bg-white p-5 md:p-6 rounded-3xl shadow-sm border border-fresh-100 animate-fade-in">
+        <div id="inspector2SignatureSection"
+          class="hidden bg-white p-5 md:p-6 rounded-3xl shadow-sm border border-fresh-100 animate-fade-in">
           <div class="flex items-center justify-between border-b border-fresh-100 pb-3.5 mb-4">
             <h2 class="text-base font-bold text-fresh-900 font-title">Inspector 2 Signature</h2>
             <span id="inspector2SignatureStatus"
@@ -510,9 +678,12 @@
               aria-live="polite">Optional</span>
           </div>
 
-          <div class="relative border-2 border-dashed border-fresh-200 rounded-2xl overflow-hidden bg-white hover:bg-fresh-50/30 transition-colors cursor-crosshair">
-            <canvas id="inspector2SignatureCanvas" class="w-full h-44 touch-none block relative z-10 bg-transparent" aria-label="Inspector 2 Digital Signature Canvas" tabindex="0"></canvas>
-            <div id="inspector2SignaturePlaceholder" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-20 transition-opacity duration-300 text-slate-400">
+          <div
+            class="relative border-2 border-dashed border-fresh-200 rounded-2xl overflow-hidden bg-white hover:bg-fresh-50/30 transition-colors cursor-crosshair">
+            <canvas id="inspector2SignatureCanvas" class="w-full h-44 touch-none block relative z-10 bg-transparent"
+              aria-label="Inspector 2 Digital Signature Canvas" tabindex="0"></canvas>
+            <div id="inspector2SignaturePlaceholder"
+              class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-20 transition-opacity duration-300 text-slate-400">
               <span class="text-[13px] font-bold">Inspector 2 (Optional): Sign here</span>
               <div class="w-3/4 border-b-2 border-slate-200 border-dashed mt-8 opacity-60"></div>
             </div>
@@ -535,23 +706,41 @@
 
   </main>
 
-  <!-- Mobile Thumb-Zone Bottom Portal Switcher (Menu View Only) -->
-  <nav id="mobileMenuBar" aria-label="Mobile Category Switcher"
-    class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-fresh-100 shadow-[0_-4px_20px_rgba(16,74,53,0.08)]">
-    <div id="mobilePortalTabs" role="tablist" class="max-w-3xl mx-auto px-3 pt-2.5 safe-bottom-bar flex gap-2"></div>
+  <!-- 3-Item Bottom Navigation Bar (Hub / Dashboard / Profile & KPI) -->
+  <nav id="mobileMenuBar" aria-label="Primary Navigation"
+    class="hidden fixed bottom-0 left-0 right-0 z-40 bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-md pt-gutter-xs pb-[max(8px,env(safe-area-inset-bottom))]">
+    <div id="bottomNavTabs" class="max-w-md md:max-w-2xl mx-auto grid grid-cols-3 items-center gap-gutter-sm">
+      <button type="button" data-nav-view="hub"
+        class="nav-tab-btn flex flex-col items-center justify-center min-h-touch-min rounded-xl bg-light-surface-variant text-light-primary py-gutter-xs transition-colors">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
+        <span class="font-label text-label-sm">Hub</span>
+      </button>
+      <button type="button" data-nav-view="dashboard"
+        class="nav-tab-btn flex flex-col items-center justify-center min-h-touch-min rounded-xl text-light-on-surface-variant hover:bg-light-surface-container-low py-gutter-xs transition-colors">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">analytics</span>
+        <span class="font-label text-label-sm">Dashboard</span>
+      </button>
+      <button type="button" data-nav-view="profile"
+        class="nav-tab-btn flex flex-col items-center justify-center min-h-touch-min rounded-xl text-light-on-surface-variant hover:bg-light-surface-container-low py-gutter-xs transition-colors">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">person</span>
+        <span class="font-label text-label-sm">Profile &amp; KPI</span>
+      </button>
+    </div>
   </nav>
 
   <!-- Mobile-First Thumb-Zone Sticky Bottom Action Bar (Form View Only) -->
-  <div id="bottomActionBar" class="hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-fresh-100 shadow-[0_-4px_20px_rgba(16,74,53,0.08)]">
+  <div id="bottomActionBar"
+    class="hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-fresh-100 shadow-[0_-4px_20px_rgba(16,74,53,0.08)]">
     <div class="max-w-3xl mx-auto px-4 pt-3 safe-bottom-bar flex items-center gap-3">
-      <button type="button" id="backToMenuBtn"
-        class="min-h-[56px] px-4 rounded-2xl border-2 border-fresh-200 bg-fresh-50 hover:bg-fresh-100 text-fresh-900 text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all active:scale-95 flex-shrink-0">
-        &larr; Checklists
+      <button type="button" id="backToMenuBtn" aria-label="Back to Checklists"
+        class="w-[56px] min-h-[56px] rounded-2xl border-2 border-fresh-200 bg-fresh-50 hover:bg-fresh-100 text-fresh-900 flex items-center justify-center transition-all active:scale-95 flex-shrink-0">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
       </button>
       <button type="button" id="bottomSubmitBtn"
         class="flex-1 min-h-[56px] bg-gradient-to-r from-fresh-500 to-fresh-600 hover:from-fresh-600 hover:to-fresh-700 text-white font-bold px-5 rounded-2xl shadow-lg shadow-fresh-600/25 transition-all text-base flex items-center justify-center gap-2 active:scale-[0.98]">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0"/>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"
+          aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0" />
         </svg>
         <span>Submit Report</span>
       </button>
@@ -559,19 +748,24 @@
   </div>
 
   <!-- Submitting Loader Modal -->
-  <div id="submittingModal" class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-900/70 backdrop-blur-sm px-4"
+  <div id="submittingModal"
+    class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-900/70 backdrop-blur-sm px-4"
     aria-live="assertive" aria-modal="true" role="dialog">
     <div class="bg-white rounded-3xl shadow-2xl p-8 w-full max-w-sm border border-fresh-100 flex flex-col items-center">
       <div class="relative w-20 h-20 mb-6">
-        <div class="absolute inset-0 rounded-full border-4 border-fresh-100 border-t-fresh-600 animate-spin" aria-hidden="true"></div>
+        <div class="absolute inset-0 rounded-full border-4 border-fresh-100 border-t-fresh-600 animate-spin"
+          aria-hidden="true"></div>
         <div class="absolute inset-3 rounded-full bg-fresh-50 flex items-center justify-center" aria-hidden="true">
-          <svg class="w-8 h-8 text-fresh-600 animate-pulse" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          <svg class="w-8 h-8 text-fresh-600 animate-pulse" fill="none" stroke="currentColor" stroke-width="2"
+            viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
         </div>
       </div>
       <h4 class="text-xl font-bold text-fresh-900 mb-2 font-title">Submitting Report</h4>
-      <p id="submittingStatusText" class="text-sm font-medium text-slate-500 text-center animate-pulse">Uploading data...</p>
+      <p id="submittingStatusText" class="text-sm font-medium text-slate-500 text-center animate-pulse">Uploading
+        data...</p>
       <div class="w-full bg-fresh-100 h-2 rounded-full mt-6 overflow-hidden">
         <div id="submittingProgressBar" class="bg-fresh-600 h-full w-0 transition-all duration-500 ease-out"></div>
       </div>

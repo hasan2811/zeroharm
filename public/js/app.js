@@ -1,17 +1,26 @@
 import { PORTAL_TABS, getFormConfig, getFormsByPortal, getQuestionCount } from "./config.js";
-import { clearUserSession, completeProfileRequest, getSavedUser, loginRequest, populateProfileDropdowns, saveUserSession } from "./auth.js";
+import { clearUserSession, completeProfileRequest, getSavedUser, loginRequest, populateProfileDropdowns, saveUserSession, updateProfileRequest } from "./auth.js";
 import { renderFormQuestions, renderMasterDropdowns, renderMenuCards, toggleConditionalSections } from "./renderer.js";
 import { createSignaturePad } from "./signature.js";
 import { computeProgress, runValidationCheck } from "./validator.js";
 import { buildSubmissionPayload, submitToGateway } from "./api.js";
-import { showProfileModal, showStatusModal, showSupportModal, showToast, showValidationModal, highlightElement } from "./ui.js";
+import { fetchDashboardData, renderDashboardView } from "./dashboard.js";
+import { renderProfileKpiView } from "./kpi.js";
+import { showConfirmModal, showStatusModal, showSupportModal, showToast, showValidationModal, highlightElement } from "./ui.js";
 
 const state = {
   currentUser: null,
   pendingCreds: null,
-  activePortal: "meram",
+  activePortal: "all",
+  activeNav: "hub",
   activeFormType: "",
   searchQuery: "",
+  kpiPeriod: "week",
+  dashboardData: null,
+  dashboardLoading: false,
+  dashboardError: "",
+  dashboardFilters: { search: "", portal: "all", location: "", company: "" },
+  selectedKpiEmail: "",
   sigState: {
     hasSignature: false,
     hasDriverSignature: false,
@@ -22,8 +31,10 @@ const state = {
 function showAuthView(mode) {
   const appHeader = document.getElementById("appHeader");
   const loginView = document.getElementById("loginView");
-  const profileView = document.getElementById("profileSetupView");
+  const profileSetupView = document.getElementById("profileSetupView");
   const menuView = document.getElementById("menuView");
+  const dashboardView = document.getElementById("dashboardView");
+  const profileView = document.getElementById("profileView");
   const formView = document.getElementById("formView");
   const mobileMenuBar = document.getElementById("mobileMenuBar");
   const bottomBar = document.getElementById("bottomActionBar");
@@ -33,8 +44,7 @@ function showAuthView(mode) {
 
   appHeader?.classList.toggle("hidden", mode !== "app");
   loginView?.classList.toggle("hidden", mode !== "login");
-  profileView?.classList.toggle("hidden", mode !== "profile");
-  menuView?.classList.toggle("hidden", mode !== "app");
+  profileSetupView?.classList.toggle("hidden", mode !== "profile");
   mobileMenuBar?.classList.toggle("hidden", mode !== "app");
   userMenuWrapper?.classList.toggle("hidden", mode !== "app");
   userMenuDropdown?.classList.add("hidden");
@@ -49,9 +59,16 @@ function showAuthView(mode) {
     const initEl = document.getElementById("userAvatarInitials");
     const nameEl = document.getElementById("menuUserName");
     const roleEl = document.getElementById("menuUserRole");
+    const siteEl = document.getElementById("headerSiteLabel");
     if (initEl) initEl.innerText = initials;
     if (nameEl) nameEl.innerText = state.currentUser.name;
     if (roleEl) roleEl.innerText = state.currentUser.role;
+    if (siteEl) siteEl.innerText = state.currentUser.location || "HABSHAN 5 GF";
+    setActiveNav(state.activeNav || "hub");
+  } else {
+    menuView?.classList.add("hidden");
+    dashboardView?.classList.add("hidden");
+    profileView?.classList.add("hidden");
   }
 
   if (mode !== "app") {
@@ -60,6 +77,108 @@ function showAuthView(mode) {
     topFixBtn?.classList.add("hidden");
     document.getElementById("stickyProgressContainer")?.classList.add("hidden");
   }
+}
+
+async function ensureDashboardLoaded(force = false) {
+  if (state.dashboardLoading) return;
+  if (!force && state.dashboardData) return;
+  state.dashboardLoading = true;
+  state.dashboardError = "";
+  if (state.activeNav === "dashboard") renderDashboardScreen();
+  try {
+    state.dashboardData = await fetchDashboardData(force);
+  } catch (err) {
+    state.dashboardError = err?.message || "Failed to load inspection feed.";
+  } finally {
+    state.dashboardLoading = false;
+    if (state.activeNav === "dashboard") renderDashboardScreen();
+    if (state.activeNav === "profile") renderProfileScreen();
+  }
+}
+
+function renderDashboardScreen() {
+  renderDashboardView({
+    containerEl: document.getElementById("dashboardContainer"),
+    data: state.dashboardData,
+    filters: state.dashboardFilters,
+    loading: state.dashboardLoading,
+    error: state.dashboardError,
+    onFilterChange: (nextFilters) => {
+      state.dashboardFilters = nextFilters;
+      renderDashboardScreen();
+    },
+    onRefresh: () => ensureDashboardLoaded(true),
+  });
+}
+
+function renderProfileScreen() {
+  renderProfileKpiView({
+    containerEl: document.getElementById("profileKpiContainer"),
+    currentUser: state.currentUser,
+    teamKpi: state.dashboardData?.teamKpi || [],
+    logs: state.dashboardData?.logs || [],
+    adnocMirrorStats: state.dashboardData?.adnocMirrorStats || null,
+    weekRange: state.dashboardData?.weekRange,
+    dailyUsed: state.dashboardData?.dailyUsed || 0,
+    dailyLimit: state.dashboardData?.dailyLimit || 30,
+    period: state.kpiPeriod || "week",
+    canInstallPwa: Boolean(deferredInstallPrompt),
+    onPeriodChange: (nextPeriod) => {
+      state.kpiPeriod = nextPeriod;
+      renderProfileScreen();
+    },
+    onRefresh: () => ensureDashboardLoaded(true),
+    onSaveProfile: async (profile) => {
+      try {
+        const res = await updateProfileRequest(state.currentUser.email, profile);
+        state.currentUser = saveUserSession(res.user);
+        const initEl = document.getElementById("userAvatarInitials");
+        const nameEl = document.getElementById("menuUserName");
+        const roleEl = document.getElementById("menuUserRole");
+        if (nameEl) nameEl.innerText = state.currentUser.name;
+        if (roleEl) roleEl.innerText = state.currentUser.role;
+        if (initEl) {
+          initEl.innerText = state.currentUser.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "ZH";
+        }
+        showToast("Profile updated for auto-fill & KPI!", "success");
+        await ensureDashboardLoaded(true);
+      } catch (err) {
+        showToast(err?.message || "Failed to update profile.", "error");
+      }
+    },
+    onSupport: () => showSupportModal(state.currentUser),
+    onInstallPwa: async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      renderProfileScreen();
+    },
+    onLogout: () => document.getElementById("logoutBtn")?.click(),
+  });
+}
+
+function setActiveNav(navId) {
+  state.activeNav = navId;
+  document.getElementById("menuView")?.classList.toggle("hidden", navId !== "hub");
+  document.getElementById("dashboardView")?.classList.toggle("hidden", navId !== "dashboard");
+  document.getElementById("profileView")?.classList.toggle("hidden", navId !== "profile");
+
+  document.querySelectorAll("[data-nav-view]").forEach((btn) => {
+    const active = btn.dataset.navView === navId;
+    btn.classList.toggle("bg-light-surface-variant", active);
+    btn.classList.toggle("text-light-primary", active);
+    btn.classList.toggle("text-light-on-surface-variant", !active);
+  });
+
+  if (navId === "dashboard") {
+    renderDashboardScreen();
+    ensureDashboardLoaded(false);
+  } else if (navId === "profile") {
+    renderProfileScreen();
+    ensureDashboardLoaded(false);
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 let pads = null;
@@ -82,17 +201,17 @@ function updateProgressUI() {
         : "bg-fresh-500 h-full transition-all duration-300 ease-out";
   }
   if (progressRole) progressRole.setAttribute("aria-valuenow", String(percent));
-  if (progressText) progressText.innerText = `${percent}% Complete (${completedItems}/${totalItems})`;
+  if (progressText) progressText.innerText = `${percent}% · ${completedItems}/${totalItems}`;
 
   if (topFixBtn) {
     if (errors.length === 0) {
-      topFixBtn.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> All Ready`;
+      topFixBtn.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Ready</span>`;
       topFixBtn.className =
         "inline-flex min-h-[34px] px-3 py-1 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 text-[11px] font-extrabold items-center justify-center gap-1.5 transition-all whitespace-nowrap flex-shrink-0";
     } else {
-      topFixBtn.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span> Next Empty (${errors.length})`;
+      topFixBtn.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span><span>${errors.length}</span>`;
       topFixBtn.className =
-        "inline-flex min-h-[34px] px-3 py-1 rounded-full border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-extrabold items-center justify-center gap-1.5 transition-all active:scale-95 whitespace-nowrap flex-shrink-0";
+        "inline-flex min-h-[34px] px-3 py-1 rounded-full border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-mono font-extrabold items-center justify-center gap-1.5 transition-all active:scale-95 whitespace-nowrap flex-shrink-0";
     }
   }
 }
@@ -132,11 +251,17 @@ function hasUnsavedProgress() {
   return radios > 0 || typed || state.sigState.hasSignature || state.sigState.hasDriverSignature || state.sigState.hasInspector2Signature;
 }
 
-function switchToMenuView(skipConfirm = false) {
+async function switchToMenuView(skipConfirm = false) {
   if (!skipConfirm && hasUnsavedProgress()) {
-    if (!confirm("Return to the checklist menu? Current unsaved inputs will be cleared.")) {
-      return;
-    }
+    const ok = await showConfirmModal({
+      title: "Leave Checklist?",
+      message: "You have unsaved answers or signatures on this checklist. Returning to the Hub will clear your current inputs.",
+      confirmLabel: "Leave",
+      cancelLabel: "Stay",
+      icon: "assignment_return",
+      tone: "warning",
+    });
+    if (!ok) return;
   }
 
   state.activeFormType = "";
@@ -147,7 +272,7 @@ function switchToMenuView(skipConfirm = false) {
   document.getElementById("bottomActionBar")?.classList.add("hidden");
   document.getElementById("topFixBtn")?.classList.add("hidden");
   document.getElementById("mobileMenuBar")?.classList.remove("hidden");
-  document.getElementById("menuView")?.classList.remove("hidden");
+  setActiveNav(state.activeNav || "hub");
 
   pads.inspector.clear(true);
   pads.driver.clear(true);
@@ -222,37 +347,29 @@ function openForm(formConfig) {
 }
 
 function renderPortalTabs() {
-  const buildTabHtml = (extraHeightClass) =>
-    PORTAL_TABS.map((tab) => {
-      const active = tab.id === state.activePortal;
-      return `
-        <button type="button" data-portal-tab="${tab.id}" role="tab" aria-selected="${active}"
-          class="flex-1 ${extraHeightClass} px-3 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.97] ${
-            active
-              ? "bg-fresh-600 text-white shadow-md shadow-fresh-600/20"
-              : "bg-transparent text-slate-600 hover:text-fresh-900 hover:bg-fresh-50"
-          }">
-          <span>${tab.label}</span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full font-extrabold ${
-            active ? "bg-white/20 text-white" : "bg-slate-200/80 text-slate-600"
-          }">${tab.badge}</span>
-        </button>
-      `;
-    }).join("");
+  const el = document.getElementById("portalTabs");
+  if (!el) return;
+  el.innerHTML = PORTAL_TABS.map((tab) => {
+    const active = tab.id === state.activePortal;
+    return `
+      <button type="button" data-portal-tab="${tab.id}" role="tab" aria-selected="${active}"
+        class="shrink-0 min-h-[38px] px-4 rounded-full font-headline text-label-md transition-colors flex items-center gap-1.5 active:scale-[0.97] ${
+          active
+            ? "bg-light-primary text-light-on-primary shadow-sm"
+            : "bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container"
+        }">
+        <span>${tab.label}</span>
+        <span class="text-[11px] font-mono opacity-85">(${tab.badge})</span>
+      </button>
+    `;
+  }).join("");
 
-  [
-    { el: document.getElementById("portalTabs"), cls: "min-h-[48px]" },
-    { el: document.getElementById("mobilePortalTabs"), cls: "min-h-[52px]" },
-  ].forEach(({ el, cls }) => {
-    if (!el) return;
-    el.innerHTML = buildTabHtml(cls);
-    el.querySelectorAll("[data-portal-tab]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.activePortal = btn.dataset.portalTab;
-        renderPortalTabs();
-        refreshMenuGrid();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
+  el.querySelectorAll("[data-portal-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.activePortal = btn.dataset.portalTab;
+      renderPortalTabs();
+      refreshMenuGrid();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
   });
 }
@@ -284,17 +401,24 @@ function handleFormSubmit(event) {
     return;
   }
 
-  const payload = buildSubmissionPayload(formConfig, {
-    inspector: pads.inspector,
-    driver: pads.driver,
-    inspector2: pads.inspector2,
-    sigState: state.sigState,
-  });
+  const payload = buildSubmissionPayload(
+    formConfig,
+    {
+      inspector: pads.inspector,
+      driver: pads.driver,
+      inspector2: pads.inspector2,
+      sigState: state.sigState,
+    },
+    state.currentUser?.email || ""
+  );
 
   submitToGateway({
     portal: formConfig.portal,
     payload,
-    onSuccessReset: () => switchToMenuView(true),
+    onSuccessReset: () => {
+      state.dashboardData = null;
+      switchToMenuView(true);
+    },
   });
 }
 
@@ -460,9 +584,23 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  document.getElementById("headerSitePillBtn")?.addEventListener("click", () => {
+    if (state.activeFormType) {
+      switchToMenuView(false);
+    } else {
+      setActiveNav("hub");
+    }
+  });
+
   document.getElementById("openProfileBtn")?.addEventListener("click", () => {
     menuDropdown?.classList.add("hidden");
-    if (state.currentUser) showProfileModal(state.currentUser);
+    if (state.currentUser) setActiveNav("profile");
+  });
+
+  document.querySelectorAll("[data-nav-view]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setActiveNav(btn.dataset.navView);
+    });
   });
 
   document.getElementById("openSupportBtn")?.addEventListener("click", () => {
@@ -485,9 +623,17 @@ window.addEventListener("DOMContentLoaded", () => {
     passInput.type = passInput.type === "password" ? "text" : "password";
   });
 
-  document.getElementById("logoutBtn")?.addEventListener("click", () => {
+  document.getElementById("logoutBtn")?.addEventListener("click", async () => {
     if (state.activeFormType && hasUnsavedProgress()) {
-      if (!confirm("Log out now? Unsaved checklist inputs will be cleared.")) return;
+      const ok = await showConfirmModal({
+        title: "Sign Out Now?",
+        message: "You have an active checklist with unsaved inputs. Signing out will clear your current draft.",
+        confirmLabel: "Sign Out",
+        cancelLabel: "Cancel",
+        icon: "logout",
+        tone: "danger",
+      });
+      if (!ok) return;
     }
     clearUserSession();
     state.currentUser = null;

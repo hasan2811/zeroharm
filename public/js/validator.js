@@ -51,7 +51,8 @@ export function runValidationCheck(formConfig, sigState) {
 
   let qIndex = 0;
   formConfig.categories.forEach((cat) => {
-    cat.questions.forEach(() => {
+    const qList = cat.questions || cat.items || [];
+    qList.forEach(() => {
       qIndex++;
       const selected = document.querySelector(`input[name="q_${qIndex}"]:checked`);
       if (!selected) {

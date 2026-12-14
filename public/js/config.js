@@ -1,29 +1,44 @@
 import { MERAM_FORMS } from "./data/meram-forms.js";
 import { HSE_FORMS } from "./data/hse-forms.js";
+import { ADNOC_FORMS } from "./data/adnoc-forms.js";
 
 export const GATEWAY_ENDPOINT = "/api/gateway";
 
 export const PORTAL_TABS = [
   {
+    id: "all",
+    label: "All",
+    badge: "35",
+    description: "All 35 Zero Harm checklists (MERAM, HSE LSR & ADNOC Audit)",
+  },
+  {
     id: "meram",
-    label: "Site Inspection",
-    badge: "MERAM",
+    label: "MERAM",
+    badge: "10",
     description: "Site safety, welfare, machinery, vehicle, electrical & WAH audits",
   },
   {
     id: "hse",
     label: "HSE LSR",
-    badge: "LSR",
+    badge: "10",
     description: "Life Saving Rules, PTW/JSA, confined space, lifting, H2S & radiation",
+  },
+  {
+    id: "adnoc",
+    label: "ADNOC",
+    badge: "15",
+    description: "ADNOC HSE-OS / HSE-GA Corporate Audit Standards",
   },
 ];
 
 export const ALL_FORMS = {
   ...MERAM_FORMS,
   ...HSE_FORMS,
+  ...ADNOC_FORMS,
 };
 
 export function getFormsByPortal(portalId) {
+  if (portalId === "all") return Object.values(ALL_FORMS);
   return Object.values(ALL_FORMS).filter((form) => form.portal === portalId);
 }
 
@@ -34,7 +49,7 @@ export function getFormConfig(formType) {
 export function getQuestionCount(formConfig) {
   if (!formConfig || !Array.isArray(formConfig.categories)) return 0;
   return formConfig.categories.reduce(
-    (sum, category) => sum + (category.questions ? category.questions.length : 0),
+    (sum, category) => sum + ((category.questions || category.items || []).length),
     0
   );
 }

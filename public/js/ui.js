@@ -457,3 +457,77 @@ export function createSubmittingController() {
     },
   };
 }
+
+export function showConfirmModal({
+  title = "Confirm Action",
+  message = "Are you sure you want to continue?",
+  confirmLabel = "Continue",
+  cancelLabel = "Cancel",
+  icon = "warning",
+  tone = "warning",
+} = {}) {
+  const existing = document.getElementById("zhConfirmModal");
+  if (existing) existing.remove();
+
+  const isDanger = tone === "danger";
+  const badgeCls = isDanger
+    ? "bg-light-error-container text-light-error border-light-error/20"
+    : "bg-warning-container text-warning border-warning/20";
+  const confirmBtnCls = isDanger
+    ? "bg-light-error hover:bg-rose-700 text-white shadow-md shadow-rose-600/20"
+    : "bg-light-primary hover:bg-light-primary-container text-light-on-primary shadow-md shadow-emerald-900/15";
+
+  return new Promise((resolve) => {
+    const modal = document.createElement("div");
+    modal.id = "zhConfirmModal";
+    modal.className =
+      "fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-fade-in";
+    modal.setAttribute("role", "alertdialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-labelledby", "zhConfirmTitle");
+
+    modal.innerHTML = `
+      <div class="bg-light-surface-container-lowest rounded-3xl shadow-2xl p-6 w-full max-w-sm border border-light-outline-variant animate-fade-scale-in">
+        <div class="flex items-start gap-3.5 mb-4">
+          <div class="w-12 h-12 rounded-2xl border ${badgeCls} flex items-center justify-center flex-shrink-0" aria-hidden="true">
+            <span class="material-symbols-outlined text-[24px]">${escapeHtml(icon)}</span>
+          </div>
+          <div class="min-w-0">
+            <span class="inline-block text-[10px] font-mono font-bold uppercase tracking-wider text-light-on-surface-variant mb-0.5">Zero Harm</span>
+            <h3 id="zhConfirmTitle" class="text-headline-md font-headline text-light-on-surface leading-snug">${escapeHtml(title)}</h3>
+          </div>
+        </div>
+        <p class="text-body-md text-light-on-surface-variant leading-relaxed mb-6">${escapeHtml(message)}</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" id="zhConfirmCancelBtn"
+            class="min-h-touch-min px-4 rounded-xl bg-light-surface-container-low border border-light-outline-variant hover:bg-light-surface-container text-light-on-surface font-headline text-label-lg transition-all active:scale-[0.98]">
+            ${escapeHtml(cancelLabel)}
+          </button>
+          <button type="button" id="zhConfirmOkBtn"
+            class="min-h-touch-min px-4 rounded-xl ${confirmBtnCls} font-headline text-label-lg transition-all active:scale-[0.98]">
+            ${escapeHtml(confirmLabel)}
+          </button>
+        </div>
+      </div>
+    `;
+
+    const cleanup = (result) => {
+      document.removeEventListener("keydown", onKey);
+      modal.remove();
+      resolve(result);
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") cleanup(false);
+    };
+
+    document.addEventListener("keydown", onKey);
+    modal.querySelector("#zhConfirmCancelBtn").addEventListener("click", () => cleanup(false));
+    modal.querySelector("#zhConfirmOkBtn").addEventListener("click", () => cleanup(true));
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) cleanup(false);
+    });
+
+    document.body.appendChild(modal);
+    modal.querySelector("#zhConfirmCancelBtn")?.focus();
+  });
+}
