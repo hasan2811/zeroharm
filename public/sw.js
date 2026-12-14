@@ -1,4 +1,4 @@
-const APP_SHELL_CACHE = "zero-harm-shell-v24";
+const APP_SHELL_CACHE = "zero-harm-shell-v29";
 const APP_SHELL_ASSETS = [
   "/",
   "/manifest.webmanifest",

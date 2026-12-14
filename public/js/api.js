@@ -1,5 +1,9 @@
 import { GATEWAY_ENDPOINT } from "./config.js";
-import { createSubmittingController, showConnectionErrorModal, showStatusModal } from "./ui.js";
+import { showStatusModal, showToast } from "./ui.js";
+
+const SYNC_QUEUE_KEY = "zh_sync_queue_v1";
+const DASH_LOCAL_CACHE_KEY = "zh_dash_cache_v1";
+let syncInProgress = false;
 
 function readVal(id) {
   const el = document.getElementById(id);
@@ -63,22 +67,31 @@ export function buildSubmissionPayload(formConfig, pads, inspectorEmail = "") {
 
     const addComments = readVal("adnoc_additional_comments");
     const sigUrl = pads.inspector.toDataURL();
+    const contractorLoc = readVal("adnoc_contractorLocation") || metadata.specificLocation || metadata.location;
     const adnocPayload = {
       completedByName: metadata.conductedBy,
       dateCheck: metadata.date,
       groupCompany: metadata.contractor,
-      contractorLocation: metadata.specificLocation || metadata.location,
+      contractorLocation: contractorLoc,
       locationOfCheck: metadata.location,
       checklist,
       additionalComments: addComments,
       signatureData: sigUrl,
     };
 
-    if (formConfig.payloadMode === "ptw_sections") {
-      adnocPayload.permitNumberType = readVal("meta_permitNo") || "PTW";
+    if (formConfig.key === "adnoc_ptw") {
+      adnocPayload.permitNumberType = readVal("adnoc_permitNumberType");
       adnocPayload.certificateNumbers = certificateNumbers;
       adnocPayload.signature = sigUrl;
-    } else if (formConfig.payloadMode === "checklist_with_refs") {
+    } else if (formConfig.key === "adnoc_jsa") {
+      adnocPayload.timeCheck = readVal("adnoc_timeCheck");
+      adnocPayload.jsaRefNumber = readVal("adnoc_jsaRefNumber");
+    } else if (formConfig.key === "adnoc_simop") {
+      adnocPayload.timeCheck = readVal("adnoc_timeCheck");
+      adnocPayload.refDocNum = readVal("adnoc_refDocNum");
+    }
+
+    if (formConfig.payloadMode === "checklist_with_refs") {
       adnocPayload.allRefs = allRefs;
     }
 
@@ -129,64 +142,170 @@ export function buildSubmissionPayload(formConfig, pads, inspectorEmail = "") {
   return payload;
 }
 
-export async function submitToGateway({ portal, payload, onSuccessReset }) {
-  const loader = createSubmittingController();
-  loader.start();
-
+function readSyncQueue() {
   try {
-    const endpoint = `${GATEWAY_ENDPOINT}?portal=${encodeURIComponent(portal)}`;
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-
-    const result = await response.json().catch(() => null);
-
-    if (response.status === 429 && result && result.limitReached) {
-      loader.close();
-      showStatusModal({
-        title: "Daily Limit Reached",
-        message:
-          result.message ||
-          "Maximum daily limit of 30 checklists has been reached. Please try again tomorrow.",
-      });
-      return;
-    }
-
-    if (!response.ok || !result) {
-      loader.close();
-      const errMsg =
-        (result && result.message) || `Gateway returned HTTP ${response.status}.`;
-      showConnectionErrorModal(errMsg, () => submitToGateway({ portal, payload, onSuccessReset }));
-      return;
-    }
-
-    if (result.status === "success") {
-      loader.complete();
-      setTimeout(() => {
-        loader.close();
-        showStatusModal({
-          title: "Success",
-          message: "Inspection records logged and PDF report created successfully.",
-          pdfUrl: result.pdfUrl || null,
-          pdfDownloadUrl: result.pdfDownloadUrl || null,
-          onDone: onSuccessReset,
-        });
-      }, 420);
-    } else {
-      loader.close();
-      showStatusModal({
-        title: "Error",
-        message: "Failed to save: " + (result.message || "Unknown server response."),
-      });
-    }
-  } catch (err) {
-    loader.close();
-    console.error("Gateway submission error:", err);
-    showConnectionErrorModal(
-      "A network or gateway error occurred while uploading.",
-      () => submitToGateway({ portal, payload, onSuccessReset })
-    );
+    const raw = localStorage.getItem(SYNC_QUEUE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
   }
+}
+
+function writeSyncQueue(queue) {
+  try {
+    localStorage.setItem(SYNC_QUEUE_KEY, JSON.stringify(queue));
+  } catch {
+    // Ignore storage quota warning
+  }
+}
+
+function addOptimisticLocalEntry(portal, payload, localId) {
+  try {
+    const meta = payload.metadata || {};
+    const answers = payload.answers || payload.adnocPayload?.checklist || {};
+    let noCount = 0;
+    if (Array.isArray(answers)) {
+      noCount = answers.filter((a) => String(a?.answer || "").toLowerCase() === "no").length;
+    } else {
+      Object.values(answers).forEach((v) => {
+        if (v && typeof v === "object" && String(v.status || "").toLowerCase() === "no") noCount++;
+      });
+    }
+
+    const optimisticLog = {
+      localId,
+      pendingSync: true,
+      timestamp: new Date().toISOString(),
+      portal: portal || "meram",
+      formType: payload.formType,
+      title: meta.formTitle || payload.formType,
+      date: meta.date || new Date().toISOString().slice(0, 10),
+      contractor: meta.contractor || "",
+      location: meta.location || "",
+      specificLocation: meta.specificLocation || "",
+      inspectorEmail: meta.inspectorEmail || "",
+      inspectorName: meta.conductedBy || "",
+      pdfUrl: "",
+      noCount,
+    };
+
+    const raw = localStorage.getItem(DASH_LOCAL_CACHE_KEY);
+    const parsed = raw ? JSON.parse(raw) : { ts: Date.now(), data: { status: "success", logs: [], teamKpi: [], dailyUsed: 0, dailyLimit: 30 } };
+    const data = parsed.data || { status: "success", logs: [], teamKpi: [], dailyUsed: 0, dailyLimit: 30 };
+
+    data.logs = [optimisticLog, ...(Array.isArray(data.logs) ? data.logs : [])];
+    data.dailyUsed = Number(data.dailyUsed || 0) + 1;
+
+    if (Array.isArray(data.teamKpi)) {
+      const emailLower = String(meta.inspectorEmail || "").toLowerCase();
+      const nameLower = String(meta.conductedBy || "").trim().toLowerCase();
+      const user = data.teamKpi.find(
+        (u) => (emailLower && u.email?.toLowerCase() === emailLower) || (nameLower && u.name?.toLowerCase() === nameLower)
+      );
+      if (user) {
+        if (portal === "hse") user.lsr = Number(user.lsr || 0) + 1;
+        else if (portal === "adnoc") user.adnoc = Number(user.adnoc || 0) + 1;
+        else user.meram = Number(user.meram || 0) + 1;
+        user.completed = Number(user.meram || 0) + Number(user.lsr || 0) + Number(user.adnoc || 0);
+      }
+    }
+
+    localStorage.setItem(DASH_LOCAL_CACHE_KEY, JSON.stringify({ ts: Date.now(), data }));
+  } catch {
+    // Non-fatal
+  }
+}
+
+function resolveOptimisticLocalEntry(localId, pdfUrl) {
+  try {
+    const raw = localStorage.getItem(DASH_LOCAL_CACHE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    const logs = parsed?.data?.logs;
+    if (!Array.isArray(logs)) return;
+    const target = logs.find((l) => l.localId === localId);
+    if (target) {
+      target.pendingSync = false;
+      if (pdfUrl) target.pdfUrl = pdfUrl;
+      localStorage.setItem(DASH_LOCAL_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: parsed.data }));
+    }
+  } catch {
+    // Non-fatal
+  }
+}
+
+export async function processSyncQueue({ onSyncComplete } = {}) {
+  if (syncInProgress || (typeof navigator !== "undefined" && navigator.onLine === false)) return;
+  const queue = readSyncQueue();
+  if (queue.length === 0) return;
+
+  syncInProgress = true;
+  try {
+    while (true) {
+      const currentQueue = readSyncQueue();
+      if (currentQueue.length === 0) break;
+
+      const job = currentQueue[0];
+      try {
+        const endpoint = `${GATEWAY_ENDPOINT}?portal=${encodeURIComponent(job.portal)}`;
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(job.payload),
+        });
+        const result = await response.json().catch(() => null);
+
+        if (response.status === 429 && result && result.limitReached) {
+          currentQueue.shift();
+          writeSyncQueue(currentQueue);
+          showStatusModal({
+            title: "Daily Limit Reached",
+            message: result.message || "Maximum daily limit of 30 checklists has been reached.",
+          });
+          continue;
+        }
+
+        if (response.ok && result && result.status === "success") {
+          currentQueue.shift();
+          writeSyncQueue(currentQueue);
+          resolveOptimisticLocalEntry(job.localId, result.pdfUrl || "");
+          showToast("Synced & PDF ready!", "success");
+          onSyncComplete?.(result);
+        } else {
+          // Keep in queue for next retry unless server rejected payload
+          if (response.status >= 400 && response.status < 500 && response.status !== 429) {
+            currentQueue.shift();
+            writeSyncQueue(currentQueue);
+            showToast(result?.message || "Sync rejected by server.", "error");
+          } else {
+            break;
+          }
+        }
+      } catch {
+        // Offline or network error: keep safely in queue for next online event
+        break;
+      }
+    }
+  } finally {
+    syncInProgress = false;
+  }
+}
+
+export function submitToGateway({ portal, payload, onSuccessReset, onSyncComplete }) {
+  const localId = `loc_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+  // 1. Instant local optimistic update + persistent outbox
+  addOptimisticLocalEntry(portal, payload, localId);
+  const queue = readSyncQueue();
+  queue.push({ localId, portal, payload, createdAt: Date.now() });
+  writeSyncQueue(queue);
+
+  // 2. Immediate UI feedback & reset (0ms wait)
+  showToast("Saved locally! Syncing in background...", "info");
+  onSuccessReset?.();
+
+  // 3. Non-blocking background sync
+  setTimeout(() => {
+    processSyncQueue({ onSyncComplete });
+  }, 50);
 }

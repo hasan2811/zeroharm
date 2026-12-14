@@ -74,6 +74,7 @@ function resolvePortal(url, payload) {
     "ptw",
     "land_transportation",
     "ionizing_radiation",
+    "wah_lsr",
   ]);
   if (payload && hseFormTypes.has(payload.formType)) return "hse";
   return "meram";
@@ -190,42 +191,45 @@ async function handleGetDashboard(url, env) {
       }
       const parsed = JSON.parse(result.text);
 
-      // Merge Mirroring KPI (ADNOC Audit logs) if GAS_ADNOC_MIRROR_URL is configured
-      const mirrorUrl = String(env.GAS_ADNOC_MIRROR_URL || "").trim();
-      if (result.ok && parsed && parsed.status === "success" && mirrorUrl.startsWith("https://")) {
-        try {
-          const mirrorRes = await forwardGetToGas(mirrorUrl, force ? "action=getAdnocMirror&force=1" : "action=getAdnocMirror");
-          const mirrorJson = JSON.parse(mirrorRes.text);
-          if (mirrorRes.ok && mirrorJson && mirrorJson.status === "success" && Array.isArray(mirrorJson.logs)) {
-            const combinedLogs = [...(parsed.logs || []), ...mirrorJson.logs].sort((a, b) =>
-              String(b.date || b.timestamp || "").localeCompare(String(a.date || a.timestamp || ""))
-            );
-            parsed.logs = combinedLogs;
-            parsed.adnocMirrorCounts = mirrorJson.countsByTab || {};
-            parsed.adnocMirrorStats = {
-              currentMonth: mirrorJson.currentMonth || "",
-              allTimeByInspector: mirrorJson.allTimeByInspector || {},
-              thisMonthByInspector: mirrorJson.thisMonthByInspector || {},
-            };
+      // Merge Mirroring KPI (ADNOC Audit logs) if GAS_ADNOC_MIRROR_URL is configured (supports comma-separated failover pool)
+      const mirrorPool = parseNodeList(env.GAS_ADNOC_MIRROR_URL);
+      if (result.ok && parsed && parsed.status === "success" && mirrorPool.length > 0) {
+        for (const mirrorUrl of mirrorPool) {
+          try {
+            const mirrorRes = await forwardGetToGas(mirrorUrl, force ? "action=getAdnocMirror&force=1" : "action=getAdnocMirror");
+            if (isGoogleQuotaError(mirrorRes.text)) continue;
+            const mirrorJson = JSON.parse(mirrorRes.text);
+            if (mirrorRes.ok && mirrorJson && mirrorJson.status === "success" && Array.isArray(mirrorJson.logs)) {
+              const combinedLogs = [...(parsed.logs || []), ...mirrorJson.logs].sort((a, b) =>
+                String(b.date || b.timestamp || "").localeCompare(String(a.date || a.timestamp || ""))
+              );
+              parsed.logs = combinedLogs;
+              parsed.adnocMirrorCounts = mirrorJson.countsByTab || {};
+              parsed.adnocMirrorStats = {
+                currentMonth: mirrorJson.currentMonth || "",
+                allTimeByInspector: mirrorJson.allTimeByInspector || {},
+                thisMonthByInspector: mirrorJson.thisMonthByInspector || {},
+              };
 
-            // Credit weekly ADNOC Mirror audits to matching inspectors in teamKpi
-            if (Array.isArray(parsed.teamKpi) && parsed.weekRange) {
-              const startStr = parsed.weekRange.startStr || "";
-              const endStr = parsed.weekRange.endStr || "";
-              mirrorJson.logs.forEach((log) => {
-                if (log.date && log.date >= startStr && log.date <= endStr && log.inspectorName) {
-                  const targetName = log.inspectorName.toLowerCase();
-                  const user = parsed.teamKpi.find((u) => u.name && u.name.toLowerCase() === targetName);
-                  if (user) {
-                    user.adnoc = Number(user.adnoc || 0) + 1;
-                    user.completed = Number(user.meram || 0) + Number(user.lsr || 0) + user.adnoc;
+              if (Array.isArray(parsed.teamKpi) && parsed.weekRange) {
+                const startStr = parsed.weekRange.startStr || "";
+                const endStr = parsed.weekRange.endStr || "";
+                mirrorJson.logs.forEach((log) => {
+                  if (log.date && log.date >= startStr && log.date <= endStr && log.inspectorName) {
+                    const targetName = log.inspectorName.toLowerCase();
+                    const user = parsed.teamKpi.find((u) => u.name && u.name.toLowerCase() === targetName);
+                    if (user) {
+                      user.adnoc = Number(user.adnoc || 0) + 1;
+                      user.completed = Number(user.meram || 0) + Number(user.lsr || 0) + user.adnoc;
+                    }
                   }
-                }
-              });
+                });
+              }
+              break;
             }
+          } catch {
+            // Try next mirror node or keep primary MERAM/HSE dashboard working
           }
-        } catch {
-          // Non-fatal: keep primary MERAM/HSE dashboard working even if Mirror API is temporarily unreachable
         }
       }
 
@@ -233,7 +237,7 @@ async function handleGetDashboard(url, env) {
         status: result.ok ? 200 : 502,
         headers: {
           "Content-Type": "application/json; charset=utf-8",
-          "Cache-Control": "public, max-age=15",
+          "Cache-Control": "public, max-age=120",
         },
       });
       if (result.ok && parsed && parsed.status === "success") {

@@ -8,8 +8,8 @@ export const PORTAL_TABS = [
   {
     id: "all",
     label: "All",
-    badge: "35",
-    description: "All 35 Zero Harm checklists (MERAM, HSE LSR & ADNOC Audit)",
+    badge: "36",
+    description: "All 36 Zero Harm checklists (MERAM, HSE LSR & ADNOC Audit)",
   },
   {
     id: "meram",
@@ -20,8 +20,8 @@ export const PORTAL_TABS = [
   {
     id: "hse",
     label: "HSE LSR",
-    badge: "10",
-    description: "Life Saving Rules, PTW/JSA, confined space, lifting, H2S & radiation",
+    badge: "11",
+    description: "Life Saving Rules, PTW/JSA, confined space, lifting, H2S, WAH & radiation",
   },
   {
     id: "adnoc",

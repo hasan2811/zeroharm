@@ -180,6 +180,7 @@ const HUB_TILE_META = {
   ptw: { icon: "fact_check", tone: "bg-success-container text-on-success-container" },
   land_transportation: { icon: "local_shipping", tone: "bg-light-surface-variant text-light-primary" },
   ionizing_radiation: { icon: "warning", tone: "bg-light-error-container text-light-on-error-container" },
+  wah_lsr: { icon: "stairs", tone: "bg-warning-container text-on-warning-container" },
 };
 
 export function renderMenuCards({ containerEl, forms, searchQuery = "", onSelect }) {
@@ -406,6 +407,7 @@ export function toggleConditionalSections(formConfig) {
   const isDriverSig = Boolean(formConfig?.requiresDriverSig);
   const isPtw = Boolean(formConfig?.requiresPtwDetails);
   const isInspector2 = Boolean(formConfig?.optionalInspector2Sig);
+  const isAdnoc = formConfig?.portal === "adnoc";
 
   const toggle = (id, show, requiredInputIds = []) => {
     const section = document.getElementById(id);
@@ -424,6 +426,24 @@ export function toggleConditionalSections(formConfig) {
   toggle("driverSignatureSection", isDriverSig);
   toggle("ptwDetailsSection", isPtw, ["meta_reportNo", "meta_permitNo", "meta_permitType", "meta_workDesc"]);
   toggle("inspector2SignatureSection", isInspector2);
+
+  toggle("adnocDetailsSection", isAdnoc);
+  if (isAdnoc) {
+    const badge = document.getElementById("adnocStdBadge");
+    if (badge) badge.innerText = formConfig.standardCode || "ADNOC";
+    const key = formConfig.key;
+    toggle("adnoc_permitNumberTypeWrap", key === "adnoc_ptw", ["adnoc_permitNumberType"]);
+    toggle("adnoc_timeCheckWrap", key === "adnoc_jsa" || key === "adnoc_simop", ["adnoc_timeCheck"]);
+    toggle("adnoc_jsaRefNumberWrap", key === "adnoc_jsa", ["adnoc_jsaRefNumber"]);
+    toggle("adnoc_refDocNumWrap", key === "adnoc_simop", ["adnoc_refDocNum"]);
+    const cl = document.getElementById("adnoc_contractorLocation");
+    if (cl) cl.value = "";
+  } else {
+    toggle("adnoc_permitNumberTypeWrap", false, ["adnoc_permitNumberType"]);
+    toggle("adnoc_timeCheckWrap", false, ["adnoc_timeCheck"]);
+    toggle("adnoc_jsaRefNumberWrap", false, ["adnoc_jsaRefNumber"]);
+    toggle("adnoc_refDocNumWrap", false, ["adnoc_refDocNum"]);
+  }
 
   if (isPtw) {
     ["meta_designation", "meta_paName", "meta_aaName", "meta_piName", "meta_jpName", "meta_subcontractor", "meta_inspector2Name", "meta_inspector2Designation"].forEach((id) => {

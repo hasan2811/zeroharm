@@ -49,6 +49,21 @@ export function runValidationCheck(formConfig, sigState) {
     }
   }
 
+  if (formConfig.portal === "adnoc") {
+    if (formConfig.key === "adnoc_ptw" && !val("adnoc_permitNumberType")) {
+      errors.push({ id: "adnoc_permitNumberType", field: "Permit Number & Type", msg: "Permit Number & Type is required.", isName: false });
+    }
+    if ((formConfig.key === "adnoc_jsa" || formConfig.key === "adnoc_simop") && !val("adnoc_timeCheck")) {
+      errors.push({ id: "adnoc_timeCheck", field: "Time of Check", msg: "Time of Check is required.", isName: false });
+    }
+    if (formConfig.key === "adnoc_jsa" && !val("adnoc_jsaRefNumber")) {
+      errors.push({ id: "adnoc_jsaRefNumber", field: "JSA Reference Number", msg: "JSA Reference Number is required.", isName: false });
+    }
+    if (formConfig.key === "adnoc_simop" && !val("adnoc_refDocNum")) {
+      errors.push({ id: "adnoc_refDocNum", field: "Reference Document No", msg: "Reference Document No is required.", isName: false });
+    }
+  }
+
   let qIndex = 0;
   formConfig.categories.forEach((cat) => {
     const qList = cat.questions || cat.items || [];

@@ -2,12 +2,34 @@ import { GATEWAY_ENDPOINT } from "./config.js";
 import { CONTRACTORS, LOCATIONS } from "./data/master-data.js";
 import { escapeHtml } from "./ui.js";
 
+const DASH_LOCAL_CACHE_KEY = "zh_dash_cache_v1";
+const DASH_LOCAL_TTL_MS = 120 * 1000;
+
 export async function fetchDashboardData(force = false) {
+  if (!force) {
+    try {
+      const raw = localStorage.getItem(DASH_LOCAL_CACHE_KEY);
+      if (raw) {
+        const cached = JSON.parse(raw);
+        if (cached?.data && Date.now() - Number(cached.ts || 0) < DASH_LOCAL_TTL_MS) {
+          return cached.data;
+        }
+      }
+    } catch {
+      // Ignore corrupt local cache
+    }
+  }
+
   const qs = force ? "?action=getDashboard&force=1" : "?action=getDashboard";
   const res = await fetch(`${GATEWAY_ENDPOINT}${qs}`, { method: "GET" });
   const data = await res.json().catch(() => null);
   if (!res.ok || !data || data.status !== "success") {
     throw new Error((data && data.message) || "Failed to load inspection feed.");
+  }
+  try {
+    localStorage.setItem(DASH_LOCAL_CACHE_KEY, JSON.stringify({ ts: Date.now(), data }));
+  } catch {
+    // Ignore storage quota errors
   }
   return data;
 }
@@ -61,7 +83,8 @@ export function renderDashboardView({
 
   const byType = {};
   filtered.forEach((r) => {
-    const key = r.title || r.formType;
+    const rawTitle = String(r.title || r.formType || "Checklist").trim();
+    const key = r.portal === "adnoc" ? rawTitle.replace(/\s*\([^)]+\)\s*$/, "").trim() : rawTitle;
     byType[key] = (byType[key] || 0) + 1;
   });
 
@@ -101,6 +124,7 @@ export function renderDashboardView({
     Object.keys(byType).length === 0
       ? `<span class="text-body-sm text-light-on-surface-variant">No checklists match current filters.</span>`
       : Object.entries(byType)
+          .sort((a, b) => b[1] - a[1])
           .map(
             ([name, count]) => `
               <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant text-label-sm text-light-on-surface">
@@ -162,13 +186,18 @@ export function renderDashboardView({
             <div class="flex items-center justify-between pt-gutter-xs border-t border-light-outline-variant">
               <span class="font-mono text-mono-md text-light-on-surface-variant">${escapeHtml(portalTag)} · ${escapeHtml(r.date || "-")}</span>
               ${
-                r.pdfUrl
-                  ? `<a href="${escapeHtml(r.pdfUrl)}" target="_blank" rel="noopener noreferrer"
-                      class="inline-flex items-center gap-gutter-xs text-light-primary font-headline text-label-md min-h-[36px] px-gutter-sm rounded-md hover:bg-light-surface-variant">
-                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">picture_as_pdf</span>
-                      <span>Open PDF</span>
-                    </a>`
-                  : `<span class="text-label-sm text-light-on-surface-variant">Logged</span>`
+                r.pendingSync
+                  ? `<span class="inline-flex items-center gap-1 text-warning font-headline text-label-sm px-2.5 py-1 rounded-full bg-warning-container">
+                      <span class="material-symbols-outlined text-[15px] animate-spin" aria-hidden="true">sync</span>
+                      <span>Syncing...</span>
+                    </span>`
+                  : r.pdfUrl
+                    ? `<a href="${escapeHtml(r.pdfUrl)}" target="_blank" rel="noopener noreferrer"
+                        class="inline-flex items-center gap-gutter-xs text-light-primary font-headline text-label-md min-h-[36px] px-gutter-sm rounded-md hover:bg-light-surface-variant">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">picture_as_pdf</span>
+                        <span>Open PDF</span>
+                      </a>`
+                    : `<span class="text-label-sm text-light-on-surface-variant">Logged</span>`
               }
             </div>
           </article>
@@ -183,7 +212,10 @@ export function renderDashboardView({
       <div class="flex items-center justify-between">
         <div class="inline-flex items-center gap-gutter-xs">
           <span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">analytics</span>
-          <h2 class="font-headline text-headline-md text-light-on-surface">Dashboard</h2>
+          <div>
+            <h2 class="font-headline text-headline-md text-light-on-surface leading-tight">Dashboard</h2>
+            <p class="text-[11px] font-semibold text-light-on-surface-variant">7-Day Live Feed</p>
+          </div>
         </div>
         <button type="button" data-dash-refresh="1"
           class="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-primary font-headline text-label-sm hover:bg-light-surface-container active:scale-95">

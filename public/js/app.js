@@ -3,7 +3,7 @@ import { clearUserSession, completeProfileRequest, getSavedUser, loginRequest, p
 import { renderFormQuestions, renderMasterDropdowns, renderMenuCards, toggleConditionalSections } from "./renderer.js";
 import { createSignaturePad } from "./signature.js";
 import { computeProgress, runValidationCheck } from "./validator.js";
-import { buildSubmissionPayload, submitToGateway } from "./api.js";
+import { buildSubmissionPayload, processSyncQueue, submitToGateway } from "./api.js";
 import { fetchDashboardData, renderDashboardView } from "./dashboard.js";
 import { renderProfileKpiView } from "./kpi.js";
 import { showConfirmModal, showStatusModal, showSupportModal, showToast, showValidationModal, highlightElement } from "./ui.js";
@@ -416,8 +416,16 @@ function handleFormSubmit(event) {
     portal: formConfig.portal,
     payload,
     onSuccessReset: () => {
-      state.dashboardData = null;
+      try {
+        const cached = localStorage.getItem("zh_dash_cache_v1");
+        if (cached) state.dashboardData = JSON.parse(cached).data;
+      } catch {
+        state.dashboardData = null;
+      }
       switchToMenuView(true);
+    },
+    onSyncComplete: () => {
+      ensureDashboardLoaded(true);
     },
   });
 }
@@ -724,6 +732,10 @@ window.addEventListener("DOMContentLoaded", () => {
     "meta_permitNo",
     "meta_permitType",
     "meta_workDesc",
+    "adnoc_permitNumberType",
+    "adnoc_timeCheck",
+    "adnoc_jsaRefNumber",
+    "adnoc_refDocNum",
   ];
   trackedIds.forEach((id) => {
     const el = document.getElementById(id);
@@ -741,4 +753,12 @@ window.addEventListener("DOMContentLoaded", () => {
 
   registerServiceWorker();
   setupInstallPrompt();
+
+  const handleSyncDone = () => {
+    if (state.activeNav === "dashboard" || state.activeNav === "profile") {
+      ensureDashboardLoaded(true);
+    }
+  };
+  processSyncQueue({ onSyncComplete: handleSyncDone });
+  window.addEventListener("online", () => processSyncQueue({ onSyncComplete: handleSyncDone }));
 });

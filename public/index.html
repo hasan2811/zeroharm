@@ -596,6 +596,58 @@
           </div>
         </fieldset>
 
+        <!-- Conditional ADNOC Audit Details (For Portal 3: ADNOC 15 Forms) -->
+        <fieldset id="adnocDetailsSection"
+          class="hidden bg-white p-5 md:p-6 rounded-3xl shadow-sm border border-fresh-100 animate-fade-in">
+          <legend class="sr-only">ADNOC Audit Details</legend>
+          <div class="flex items-center justify-between border-b border-fresh-100 pb-3.5 mb-4">
+            <div class="flex items-center gap-3">
+              <span class="p-2 bg-fresh-50 text-fresh-600 rounded-xl" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]">verified_user</span>
+              </span>
+              <h2 class="text-base font-bold text-fresh-900 font-title">ADNOC Compliance Details</h2>
+            </div>
+            <span id="adnocStdBadge" class="px-2.5 py-1 rounded-full bg-fresh-50 border border-fresh-200 text-[11px] font-mono font-bold text-fresh-700">HSE-OS</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div id="adnoc_permitNumberTypeWrap" class="hidden">
+              <label for="adnoc_permitNumberType"
+                class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Permit Number &amp; Type *</label>
+              <input type="text" id="adnoc_permitNumberType" placeholder="e.g. PTW-2026-123 / Hot Work"
+                class="w-full p-3.5 min-h-[52px] border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:border-fresh-500 outline-none text-[15px] font-semibold">
+            </div>
+
+            <div id="adnoc_timeCheckWrap" class="hidden">
+              <label for="adnoc_timeCheck"
+                class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Time of Check *</label>
+              <input type="time" id="adnoc_timeCheck"
+                class="w-full p-3.5 min-h-[52px] border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:border-fresh-500 outline-none text-[15px] font-semibold">
+            </div>
+
+            <div id="adnoc_jsaRefNumberWrap" class="hidden">
+              <label for="adnoc_jsaRefNumber"
+                class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">JSA Reference Number *</label>
+              <input type="text" id="adnoc_jsaRefNumber" placeholder="e.g. JSA-2026-045"
+                class="w-full p-3.5 min-h-[52px] border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:border-fresh-500 outline-none text-[15px] font-semibold">
+            </div>
+
+            <div id="adnoc_refDocNumWrap" class="hidden">
+              <label for="adnoc_refDocNum"
+                class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Reference Document No *</label>
+              <input type="text" id="adnoc_refDocNum" placeholder="e.g. SIMOPS-DOC-01"
+                class="w-full p-3.5 min-h-[52px] border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:border-fresh-500 outline-none text-[15px] font-semibold">
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="adnoc_contractorLocation"
+                class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Contractor Location / Site (Optional)</label>
+              <input type="text" id="adnoc_contractorLocation" placeholder="Site / Workshop / Exact Area"
+                class="w-full p-3.5 min-h-[52px] border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:border-fresh-500 outline-none text-[15px] font-semibold">
+            </div>
+          </div>
+        </fieldset>
+
         <!-- Dynamic Questions Container -->
         <div id="questionsContainer" class="space-y-4 md:space-y-5" aria-live="polite"></div>
 

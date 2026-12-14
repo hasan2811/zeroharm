@@ -250,21 +250,19 @@ export function renderProfileKpiView({
 
   containerEl.innerHTML = `
     <div class="space-y-4">
-      <!-- Identity & Weekly KPI Card (Personal Only) -->
+      <!-- Identity & Weekly KPI Card (Centered Mobile-First Header) -->
       <div class="bg-white rounded-3xl p-5 border border-[#D5E4D8] shadow-sm space-y-4">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-3.5 min-w-0">
-            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#006A45] to-[#2EAD79] text-white font-extrabold text-lg flex items-center justify-center shadow-md flex-shrink-0">
-              ${escapeHtml(getInitials(activeUser.name))}
-            </div>
-            <div class="min-w-0 flex-1">
-              <h2 class="text-lg font-extrabold text-slate-900 font-title truncate">${escapeHtml(activeUser.name)}</h2>
-              <p class="text-xs font-bold text-[#006A45] truncate">${escapeHtml(activeUser.designation || "HSE Officer")}</p>
-              <p class="text-[11px] font-medium text-slate-500 truncate mt-0.5">${escapeHtml(activeUser.company || "ADNOC / MERAM")} • ${escapeHtml(activeUser.location || "Field Site")}</p>
-            </div>
+        <div class="flex flex-col items-center text-center gap-2.5 pt-1">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#006A45] to-[#2EAD79] text-white font-extrabold text-xl flex items-center justify-center shadow-md">
+            ${escapeHtml(getInitials(activeUser.name))}
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span class="text-[11px] font-mono font-bold text-[#006A45] bg-[#E1F7EC] px-2.5 py-1 rounded-full">${escapeHtml(weekLabel)}</span>
+          <div class="min-w-0 w-full">
+            <h2 class="text-xl font-extrabold text-slate-900 font-title leading-tight">${escapeHtml(activeUser.name)}</h2>
+            <p class="text-xs font-bold text-[#006A45] mt-0.5">${escapeHtml(activeUser.designation || "HSE Officer")}</p>
+            <p class="text-[12px] font-medium text-slate-500 mt-0.5">${escapeHtml(activeUser.company || "ADNOC / MERAM")} • ${escapeHtml(activeUser.location || "Field Site")}</p>
+          </div>
+          <div class="inline-flex items-center justify-center gap-2 pt-0.5">
+            <span class="text-[11px] font-mono font-bold text-[#006A45] bg-[#E1F7EC] border border-[#B6EBD1] px-3 py-1 rounded-full">${escapeHtml(weekLabel)}</span>
             <button type="button" data-kpi-refresh="1" aria-label="Refresh KPI"
               class="w-8 h-8 rounded-full bg-[#F6FBF4] border border-[#D5E4D8] text-[#006A45] flex items-center justify-center hover:bg-[#E1F7EC] active:scale-95">
               <span class="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
