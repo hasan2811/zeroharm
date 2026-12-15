@@ -47,7 +47,7 @@ export function renderDashboardView({
 
   const logs = Array.isArray(data?.logs) ? data.logs : [];
   const dailyUsed = Number(data?.dailyUsed || 0);
-  const dailyLimit = Number(data?.dailyLimit || 30);
+  const dailyLimit = Number(data?.dailyLimit || 100);
 
   const search = String(filters?.search || "").trim().toLowerCase();
   const portal = String(filters?.portal || "all");

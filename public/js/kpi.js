@@ -78,7 +78,7 @@ export function renderProfileKpiView({
   adnocMirrorStats = null,
   weekRange,
   dailyUsed = 0,
-  dailyLimit = 30,
+  dailyLimit = 100,
   period = "week",
   canInstallPwa = false,
   onPeriodChange,

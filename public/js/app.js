@@ -3,7 +3,7 @@ import { clearUserSession, completeProfileRequest, getSavedUser, loginRequest, p
 import { renderFormQuestions, renderMasterDropdowns, renderMenuCards, toggleConditionalSections } from "./renderer.js";
 import { createSignaturePad } from "./signature.js";
 import { computeProgress, runValidationCheck } from "./validator.js";
-import { buildSubmissionPayload, processSyncQueue, submitToGateway } from "./api.js";
+import { buildSubmissionPayload, submitToGateway } from "./api.js";
 import { fetchDashboardData, renderDashboardView } from "./dashboard.js";
 import { renderProfileKpiView } from "./kpi.js";
 import { showConfirmModal, showStatusModal, showSupportModal, showToast, showValidationModal, highlightElement } from "./ui.js";
@@ -120,7 +120,7 @@ function renderProfileScreen() {
     adnocMirrorStats: state.dashboardData?.adnocMirrorStats || null,
     weekRange: state.dashboardData?.weekRange,
     dailyUsed: state.dashboardData?.dailyUsed || 0,
-    dailyLimit: state.dashboardData?.dailyLimit || 30,
+    dailyLimit: state.dashboardData?.dailyLimit || 100,
     period: state.kpiPeriod || "week",
     canInstallPwa: Boolean(deferredInstallPrompt),
     onPeriodChange: (nextPeriod) => {
@@ -416,16 +416,8 @@ function handleFormSubmit(event) {
     portal: formConfig.portal,
     payload,
     onSuccessReset: () => {
-      try {
-        const cached = localStorage.getItem("zh_dash_cache_v1");
-        if (cached) state.dashboardData = JSON.parse(cached).data;
-      } catch {
-        state.dashboardData = null;
-      }
+      state.dashboardData = null;
       switchToMenuView(true);
-    },
-    onSyncComplete: () => {
-      ensureDashboardLoaded(true);
     },
   });
 }
@@ -753,12 +745,4 @@ window.addEventListener("DOMContentLoaded", () => {
 
   registerServiceWorker();
   setupInstallPrompt();
-
-  const handleSyncDone = () => {
-    if (state.activeNav === "dashboard" || state.activeNav === "profile") {
-      ensureDashboardLoaded(true);
-    }
-  };
-  processSyncQueue({ onSyncComplete: handleSyncDone });
-  window.addEventListener("online", () => processSyncQueue({ onSyncComplete: handleSyncDone }));
 });

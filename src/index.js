@@ -80,7 +80,7 @@ function resolvePortal(url, payload) {
   return "meram";
 }
 
-const DEFAULT_DAILY_LIMIT = 30;
+const DEFAULT_DAILY_LIMIT = 100;
 
 function getDubaiDateKey() {
   return new Date(Date.now() + 4 * 3600 * 1000).toISOString().slice(0, 10);
