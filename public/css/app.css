@@ -178,3 +178,75 @@ select:focus {
   background-color: #FFFFFF !important;
   outline: none;
 }
+
+/* Zero-lag mobile tap response & tactile press feedback */
+button,
+a,
+select,
+input,
+[role="tab"] {
+  touch-action: manipulation;
+}
+
+/* Smooth Tab & View Entrance */
+@keyframes zhTabEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.zh-tab-enter {
+  animation: zhTabEnter 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Shimmer Skeleton Loader */
+@keyframes zhShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.zh-skeleton {
+  background: linear-gradient(90deg, #EAF4EC 25%, #F7FCF8 50%, #EAF4EC 75%);
+  background-size: 200% 100%;
+  animation: zhShimmer 1.35s ease-in-out infinite;
+}
+
+/* Slim Indeterminate Loading Bar inside Data Sections */
+@keyframes zhIndeterminate {
+  0% {
+    transform: translateX(-100%) scaleX(0.35);
+  }
+  50% {
+    transform: translateX(35%) scaleX(0.65);
+  }
+  100% {
+    transform: translateX(120%) scaleX(0.35);
+  }
+}
+
+.zh-progress-track {
+  position: relative;
+  width: 100%;
+  height: 3px;
+  border-radius: 9999px;
+  background-color: #E1F7EC;
+  overflow: hidden;
+}
+
+.zh-progress-bar {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #2EAD79, #006A45, #2EAD79);
+  transform-origin: left center;
+  animation: zhIndeterminate 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}

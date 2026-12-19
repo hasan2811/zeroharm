@@ -175,7 +175,9 @@ export async function submitToGateway({ portal, payload, onSuccessReset }) {
 
     if (result.status === "success") {
       try {
-        localStorage.removeItem(DASH_LOCAL_CACHE_KEY);
+        Object.keys(localStorage).forEach((k) => {
+          if (k.startsWith("zh_dash_cache_")) localStorage.removeItem(k);
+        });
       } catch {
         // Ignore storage error
       }

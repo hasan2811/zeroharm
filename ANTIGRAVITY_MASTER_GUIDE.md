@@ -6,7 +6,7 @@ Dokumen ini menjadi titik masuk utama bagi developer maupun **AI Coding Assistan
 
 ## 1. Indeks Dokumentasi Resmi (Single Source of Truth)
 
-1. **[`README.md`](./README.md)** — Gambaran arsitektur sistem, daftar 20 checklist, struktur direktori modular, dan alur deployment.
+1. **[`README.md`](./README.md)** — Gambaran arsitektur sistem, daftar 36 checklist, struktur direktori modular, dan alur deployment.
 2. **[`prd_system_architecture_adnoc_digital_inspection_suite.md`](./prd_system_architecture_adnoc_digital_inspection_suite.md)** — Spesifikasi PRD, kontrak payload JSON (`login`, `completeProfile`, `formType`, `metadata`, `answers`, `signatureData`), dan **Golden Rules**.
 3. **[`QA_DEPLOYMENT_AUDIT.md`](./QA_DEPLOYMENT_AUDIT.md)** — Laporan audit QA & checklist *sign-off* Project Manager sebelum rilis produksi.
 4. **[`google_apps_script_ponytail_skill.md`](./google_apps_script_ponytail_skill.md)** — Standar engineering **Ponytail** (*Zero Over-Engineering*, *Zero Secret Exposure*, *Batch I/O*, `LockService`, `PropertiesService`).
@@ -20,14 +20,16 @@ Saat menambah fitur baru lewat *vibe coding*, patuhi pemisahan modul berikut aga
 
 | Kebutuhan Perubahan | File Tujuan | Catatan Kritis |
 | :--- | :--- | :--- |
-| Tambah/ubah pertanyaan checklist | `public/js/data/meram-forms.js` / `hse-forms.js` | Jangan ubah urutan key `"1"`, `"2"` tanpa menyesuaikan Google Docs Template. |
-| Tambah Contractor / Location / Permit Type | `public/js/data/master-data.js` | Dipakai bersama oleh dropdown Form dan First-Time Profile. |
-| Ubah ikon SVG atau tema kartu menu | `public/js/renderer.js` (`FORM_VISUALS`) | Gunakan SVG duotone inline ringan tanpa dependensi ikon eksternal. |
+| Tambah/ubah pertanyaan checklist | `public/js/data/meram-forms.js` / `hse-forms.js` / `adnoc-forms.js` | Jangan ubah urutan key `"1"`, `"2"` tanpa menyesuaikan Google Docs Template. |
+| Ubah Dashboard filter, range tanggal, atau skeleton | `public/js/dashboard.js` & `public/css/app.css` | Pertahankan default `timeRange: "today"` dan range `startDate`/`endDate`. |
+| Ubah logika KPI atau profil user | `public/js/kpi.js` | Sinkronkan perhitungan dengan `gas/Code.gs` dan `gas/MirrorKpiCode.gs`. |
+| Tambah Contractor / Location / Permit Type | `public/js/data/master-data.js` | Dipakai bersama oleh dropdown Form, Dashboard, dan Profile. |
+| Ubah ikon SVG atau tema kartu menu | `public/js/renderer.js` | Gunakan ikon konsisten dan tetap ringan tanpa dependensi eksternal. |
 | Ubah aturan validasi atau hitungan progres | `public/js/validator.js` | Pastikan `runValidationCheck()` dan `computeProgress()` selalu sinkron. |
 | Ubah kanvas tanda tangan | `public/js/signature.js` | Pertahankan `ResizeObserver` offscreen backup & background `#FFFFFF`. |
 | Ubah toast, modal error, profile, atau support WA | `public/js/ui.js` | Selalu gunakan `escapeHtml()` untuk teks dinamis dari input/server. |
 | Ubah alur login/session whitelist | `public/js/auth.js` & `gas/Code.gs` | Jangan pernah menyimpan password di `localStorage`. |
-| Ubah routing gateway, failover, atau limit harian | `src/index.js` & `gas/Code.gs` | Pertahankan `DAILY_CHECKLIST_LIMIT=30` dan `LockService` di luar proses PDF Drive. |
+| Ubah routing gateway, edge cache, failover, atau limit harian | `src/index.js`, `gas/Code.gs`, & `gas/MirrorKpiCode.gs` | Pertahankan `DAILY_CHECKLIST_LIMIT=100`, `filterDashboardForUser`, dan Tail-Window Read. |
 
 ---
 

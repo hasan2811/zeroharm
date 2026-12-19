@@ -80,6 +80,7 @@ export function renderProfileKpiView({
   dailyUsed = 0,
   dailyLimit = 100,
   period = "week",
+  loading = false,
   canInstallPwa = false,
   onPeriodChange,
   onRefresh,
@@ -263,12 +264,13 @@ export function renderProfileKpiView({
           </div>
           <div class="inline-flex items-center justify-center gap-2 pt-0.5">
             <span class="text-[11px] font-mono font-bold text-[#006A45] bg-[#E1F7EC] border border-[#B6EBD1] px-3 py-1 rounded-full">${escapeHtml(weekLabel)}</span>
-            <button type="button" data-kpi-refresh="1" aria-label="Refresh KPI"
-              class="w-8 h-8 rounded-full bg-[#F6FBF4] border border-[#D5E4D8] text-[#006A45] flex items-center justify-center hover:bg-[#E1F7EC] active:scale-95">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
+            <button type="button" data-kpi-refresh="1" aria-label="Refresh KPI" ${loading ? "disabled" : ""}
+              class="w-8 h-8 rounded-full bg-[#F6FBF4] border border-[#D5E4D8] text-[#006A45] flex items-center justify-center hover:bg-[#E1F7EC] active:scale-95 transition-all disabled:opacity-75">
+              <span class="material-symbols-outlined text-[16px] ${loading ? "animate-spin" : ""}" aria-hidden="true">refresh</span>
             </button>
           </div>
         </div>
+        ${loading ? `<div class="zh-progress-track"><div class="zh-progress-bar"></div></div>` : ""}
 
         <div class="flex gap-2">
           ${periodTabsHtml}

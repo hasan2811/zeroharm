@@ -19,7 +19,7 @@ const state = {
   dashboardData: null,
   dashboardLoading: false,
   dashboardError: "",
-  dashboardFilters: { search: "", portal: "all", location: "", company: "" },
+  dashboardFilters: { search: "", portal: "all", location: "", company: "", timeRange: "today", startDate: "", endDate: "" },
   selectedKpiEmail: "",
   sigState: {
     hasSignature: false,
@@ -86,7 +86,11 @@ async function ensureDashboardLoaded(force = false) {
   state.dashboardError = "";
   if (state.activeNav === "dashboard") renderDashboardScreen();
   try {
-    state.dashboardData = await fetchDashboardData(force);
+    state.dashboardData = await fetchDashboardData(force, state.currentUser, {
+      range: state.dashboardFilters.timeRange,
+      startDate: state.dashboardFilters.startDate,
+      endDate: state.dashboardFilters.endDate,
+    });
   } catch (err) {
     state.dashboardError = err?.message || "Failed to load inspection feed.";
   } finally {
@@ -100,12 +104,22 @@ function renderDashboardScreen() {
   renderDashboardView({
     containerEl: document.getElementById("dashboardContainer"),
     data: state.dashboardData,
+    currentUser: state.currentUser,
     filters: state.dashboardFilters,
     loading: state.dashboardLoading,
     error: state.dashboardError,
     onFilterChange: (nextFilters) => {
+      const timeChanged =
+        nextFilters.timeRange !== state.dashboardFilters.timeRange ||
+        nextFilters.startDate !== state.dashboardFilters.startDate ||
+        nextFilters.endDate !== state.dashboardFilters.endDate;
       state.dashboardFilters = nextFilters;
-      renderDashboardScreen();
+      if (timeChanged) {
+        state.dashboardData = null;
+        ensureDashboardLoaded(false);
+      } else {
+        renderDashboardScreen();
+      }
     },
     onRefresh: () => ensureDashboardLoaded(true),
   });
@@ -122,6 +136,7 @@ function renderProfileScreen() {
     dailyUsed: state.dashboardData?.dailyUsed || 0,
     dailyLimit: state.dashboardData?.dailyLimit || 100,
     period: state.kpiPeriod || "week",
+    loading: state.dashboardLoading,
     canInstallPwa: Boolean(deferredInstallPrompt),
     onPeriodChange: (nextPeriod) => {
       state.kpiPeriod = nextPeriod;
@@ -160,9 +175,21 @@ function renderProfileScreen() {
 
 function setActiveNav(navId) {
   state.activeNav = navId;
-  document.getElementById("menuView")?.classList.toggle("hidden", navId !== "hub");
-  document.getElementById("dashboardView")?.classList.toggle("hidden", navId !== "dashboard");
-  document.getElementById("profileView")?.classList.toggle("hidden", navId !== "profile");
+  const views = {
+    hub: document.getElementById("menuView"),
+    dashboard: document.getElementById("dashboardView"),
+    profile: document.getElementById("profileView"),
+  };
+  Object.entries(views).forEach(([id, el]) => {
+    if (!el) return;
+    const isTarget = id === navId;
+    el.classList.toggle("hidden", !isTarget);
+    el.classList.remove("zh-tab-enter");
+    if (isTarget) {
+      void el.offsetWidth;
+      el.classList.add("zh-tab-enter");
+    }
+  });
 
   document.querySelectorAll("[data-nav-view]").forEach((btn) => {
     const active = btn.dataset.navView === navId;
@@ -638,6 +665,7 @@ window.addEventListener("DOMContentLoaded", () => {
     clearUserSession();
     state.currentUser = null;
     state.pendingCreds = null;
+    state.dashboardData = null;
     state.activeFormType = "";
     document.getElementById("mainForm")?.reset();
     document.getElementById("loginForm")?.reset();

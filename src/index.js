@@ -149,21 +149,86 @@ async function forwardGetToGas(targetUrl, queryString) {
 }
 
 async function purgeDashboardEdgeCache() {
-  try {
-    await caches.default.delete(new Request("https://zero-harm-guard.local/dashboard/latest"));
-  } catch {
-    // Ignore cache delete failure
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const keys = ["today", "week", "month", "all", `date_${todayStr}`, "latest"];
+  await Promise.allSettled(
+    keys.map((k) => caches.default.delete(new Request(`https://zero-harm-guard.local/dashboard/${k}`)))
+  );
+}
+
+function filterDashboardForUser(parsed, emailParam, nameParam) {
+  const emailLower = String(emailParam || "").trim().toLowerCase();
+  const nameLower = String(nameParam || "").trim().toLowerCase();
+  if (!emailLower && !nameLower) return parsed;
+
+  const isMine = (log) => {
+    const le = String(log?.inspectorEmail || "").trim().toLowerCase();
+    const ln = String(log?.inspectorName || "").trim().toLowerCase();
+    if (emailLower && le && le === emailLower) return true;
+    if (nameLower && ln && ln === nameLower) return true;
+    return false;
+  };
+
+  const out = { ...parsed };
+  if (Array.isArray(parsed.logs)) {
+    out.logs = parsed.logs.filter(isMine);
   }
+  if (Array.isArray(parsed.teamKpi)) {
+    out.teamKpi = parsed.teamKpi.filter((u) => {
+      const ue = String(u?.email || "").trim().toLowerCase();
+      const un = String(u?.name || "").trim().toLowerCase();
+      return (emailLower && ue === emailLower) || (nameLower && un === nameLower);
+    });
+  }
+  if (parsed.adnocMirrorStats) {
+    const allTime = {};
+    const thisMonth = {};
+    if (nameLower && parsed.adnocMirrorStats.allTimeByInspector?.[nameLower]) {
+      allTime[nameLower] = parsed.adnocMirrorStats.allTimeByInspector[nameLower];
+    }
+    if (nameLower && parsed.adnocMirrorStats.thisMonthByInspector?.[nameLower]) {
+      thisMonth[nameLower] = parsed.adnocMirrorStats.thisMonthByInspector[nameLower];
+    }
+    out.adnocMirrorStats = {
+      currentMonth: parsed.adnocMirrorStats.currentMonth || "",
+      allTimeByInspector: allTime,
+      thisMonthByInspector: thisMonth,
+    };
+  }
+  return out;
 }
 
 async function handleGetDashboard(url, env) {
   const force = url.searchParams.get("force") === "1";
-  const cacheKey = new Request("https://zero-harm-guard.local/dashboard/latest");
+  const emailParam = url.searchParams.get("email") || "";
+  const nameParam = url.searchParams.get("name") || "";
+  const rawRange = String(url.searchParams.get("range") || "today").toLowerCase();
+  const range = ["today", "week", "month", "all"].includes(rawRange) ? rawRange : "today";
+  const rawDate = String(url.searchParams.get("date") || "").trim();
+  const legacyDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : "";
+  const rawStart = String(url.searchParams.get("startDate") || "").trim();
+  const rawEnd = String(url.searchParams.get("endDate") || "").trim();
+  let startDate = /^\d{4}-\d{2}-\d{2}$/.test(rawStart) ? rawStart : legacyDate;
+  let endDate = /^\d{4}-\d{2}-\d{2}$/.test(rawEnd) ? rawEnd : legacyDate;
+  if (startDate && endDate && startDate > endDate) {
+    const tmp = startDate;
+    startDate = endDate;
+    endDate = tmp;
+  }
+  const hasCustomRange = Boolean(startDate || endDate);
+  const cacheSubKey = hasCustomRange ? `range_${startDate || "open"}_${endDate || "open"}` : range;
+  const cacheKey = new Request(`https://zero-harm-guard.local/dashboard/${cacheSubKey}`);
 
   if (!force) {
     try {
       const cached = await caches.default.match(cacheKey);
-      if (cached) return cached;
+      if (cached) {
+        if (!emailParam && !nameParam) return cached;
+        const rawJson = await cached.json();
+        return jsonResponse(filterDashboardForUser(rawJson, emailParam, nameParam), 200, {
+          "Cache-Control": "private, max-age=60",
+        });
+      }
     } catch {
       // Cache miss fallback
     }
@@ -177,7 +242,11 @@ async function handleGetDashboard(url, env) {
     );
   }
 
-  const qs = force ? "action=getDashboard&force=1" : "action=getDashboard";
+  const meramParams = new URLSearchParams({ action: "getDashboard", range });
+  if (startDate) meramParams.set("startDate", startDate);
+  if (endDate) meramParams.set("endDate", endDate);
+  if (force) meramParams.set("force", "1");
+  const qs = meramParams.toString();
   let lastQuotaExceeded = false;
   let lastError = "Failed to load dashboard from Google Apps Script.";
 
@@ -194,9 +263,14 @@ async function handleGetDashboard(url, env) {
       // Merge Mirroring KPI (ADNOC Audit logs) if GAS_ADNOC_MIRROR_URL is configured (supports comma-separated failover pool)
       const mirrorPool = parseNodeList(env.GAS_ADNOC_MIRROR_URL);
       if (result.ok && parsed && parsed.status === "success" && mirrorPool.length > 0) {
+        const mirrorParams = new URLSearchParams({ action: "getAdnocMirror", range });
+        if (startDate) mirrorParams.set("startDate", startDate);
+        if (endDate) mirrorParams.set("endDate", endDate);
+        if (force) mirrorParams.set("force", "1");
+        const mirrorQs = mirrorParams.toString();
         for (const mirrorUrl of mirrorPool) {
           try {
-            const mirrorRes = await forwardGetToGas(mirrorUrl, force ? "action=getAdnocMirror&force=1" : "action=getAdnocMirror");
+            const mirrorRes = await forwardGetToGas(mirrorUrl, mirrorQs);
             if (isGoogleQuotaError(mirrorRes.text)) continue;
             const mirrorJson = JSON.parse(mirrorRes.text);
             if (mirrorRes.ok && mirrorJson && mirrorJson.status === "success" && Array.isArray(mirrorJson.logs)) {
@@ -246,6 +320,11 @@ async function handleGetDashboard(url, env) {
         } catch {
           // Ignore edge cache put failure
         }
+      }
+      if (result.ok && parsed && parsed.status === "success" && (emailParam || nameParam)) {
+        return jsonResponse(filterDashboardForUser(parsed, emailParam, nameParam), 200, {
+          "Cache-Control": "private, max-age=60",
+        });
       }
       return response;
     } catch (err) {
