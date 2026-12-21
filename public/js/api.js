@@ -64,7 +64,7 @@ export function buildSubmissionPayload(formConfig, pads, inspectorEmail = "") {
     });
 
     const addComments = readVal("adnoc_additional_comments");
-    const sigUrl = pads.inspector.toDataURL();
+    const sigUrl = pads.inspector.toAdnocDataURL ? pads.inspector.toAdnocDataURL() : pads.inspector.toDataURL();
     const contractorLoc = readVal("adnoc_contractorLocation") || metadata.specificLocation || metadata.location;
     const adnocPayload = {
       completedByName: metadata.conductedBy,
