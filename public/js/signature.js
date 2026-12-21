@@ -215,10 +215,68 @@ export function createSignaturePad(options) {
     observer.observe(canvas);
   }
 
+  function toAdnocDataURL() {
+    const w = canvas.width;
+    const h = canvas.height;
+    if (!w || !h) return canvas.toDataURL("image/png");
+
+    // 1. Copy canvas & strip white background to transparent
+    const srcCanvas = document.createElement("canvas");
+    srcCanvas.width = w;
+    srcCanvas.height = h;
+    const srcCtx = srcCanvas.getContext("2d");
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const data = imgData.data;
+
+    let minX = w, minY = h, maxX = -1, maxY = -1;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+        if (a === 0 || (r > 235 && g > 235 && b > 235)) {
+          data[i + 3] = 0;
+        } else {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    srcCtx.putImageData(imgData, 0, 0);
+
+    if (maxX < minX || maxY < minY) {
+      return srcCanvas.toDataURL("image/png");
+    }
+
+    // 2. Crop to signature bounds & fit inside compact landscape frame (120x48)
+    //    Width <= 180px avoids ADNOC GAS insertImageSafe() upscaling/overflowing the table cell
+    const cropW = maxX - minX + 1;
+    const cropH = maxY - minY + 1;
+    const outW = 120;
+    const outH = 48;
+    const outCanvas = document.createElement("canvas");
+    outCanvas.width = outW;
+    outCanvas.height = outH;
+    const outCtx = outCanvas.getContext("2d");
+
+    const maxDrawW = outW * 0.9;
+    const maxDrawH = outH * 0.88;
+    const scale = Math.min(maxDrawW / cropW, maxDrawH / cropH);
+    const drawW = cropW * scale;
+    const drawH = cropH * scale;
+    const dx = (outW - drawW) / 2;
+    const dy = (outH - drawH) / 2;
+
+    outCtx.drawImage(srcCanvas, minX, minY, cropW, cropH, dx, dy, drawW, drawH);
+    return outCanvas.toDataURL("image/png");
+  }
+
   return {
     init,
     clear,
     reset,
     toDataURL: () => canvas.toDataURL("image/png"),
+    toAdnocDataURL,
   };
 }

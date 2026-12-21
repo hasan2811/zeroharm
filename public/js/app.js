@@ -269,7 +269,7 @@ function handleRadioChange(qIndex, selectedValue) {
 function hasUnsavedProgress() {
   if (!state.activeFormType) return false;
   const radios = document.querySelectorAll('#questionsContainer input[type="radio"]:checked').length;
-  const typed = ["meta_contractor", "meta_location", "meta_conductedBy", "meta_driverName", "meta_vehicleReg", "meta_kilometer", "meta_reportNo", "meta_permitNo", "meta_workDesc"].some(
+  const typed = ["meta_contractor", "meta_location", "meta_driverName", "meta_vehicleReg", "meta_kilometer", "meta_reportNo", "meta_permitNo", "meta_workDesc"].some(
     (id) => {
       const el = document.getElementById(id);
       return el && el.value.trim() !== "";
@@ -335,7 +335,10 @@ function openForm(formConfig) {
   const locationEl = document.getElementById("meta_location");
   const specificWrap = document.getElementById("specificLocationWrapper");
 
-  if (conductedEl && state.currentUser?.name) conductedEl.value = state.currentUser.name;
+  if (conductedEl && state.currentUser?.name) {
+    conductedEl.value = state.currentUser.name;
+    conductedEl.readOnly = true;
+  }
   if (contractorEl && state.currentUser?.company) contractorEl.value = state.currentUser.company;
   if (locationEl && state.currentUser?.location) {
     locationEl.value = state.currentUser.location;

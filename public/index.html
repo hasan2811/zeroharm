@@ -450,11 +450,19 @@
 
             <div>
               <label for="meta_conductedBy"
-                class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Conducted / Inspected By
-                *</label>
-              <input type="text" id="meta_conductedBy" name="meta_conductedBy" required
-                placeholder="Inspector Full Name"
-                class="w-full p-3.5 min-h-[52px] border-2 border-slate-200 rounded-xl bg-fresh-50/30 focus:bg-white focus:ring-4 focus:ring-fresh-500/20 focus:border-fresh-500 outline-none transition-all text-base font-semibold text-slate-800 placeholder-slate-400">
+                class="flex items-center justify-between text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                <span>Conducted / Inspected By *</span>
+                <span class="inline-flex items-center gap-1 text-[10px] font-bold text-[#006A45] bg-[#E1F7EC] px-2 py-0.5 rounded-full normal-case">
+                  <span class="material-symbols-outlined text-[12px]" aria-hidden="true">lock</span>
+                  <span>Fixed User</span>
+                </span>
+              </label>
+              <div class="relative flex items-center">
+                <input type="text" id="meta_conductedBy" name="meta_conductedBy" required readonly aria-readonly="true"
+                  placeholder="Inspector Full Name"
+                  class="w-full p-3.5 pr-11 min-h-[52px] border-2 border-slate-200 rounded-xl bg-slate-100/80 text-base font-semibold text-slate-700 placeholder-slate-400 cursor-not-allowed select-none outline-none">
+                <span class="material-symbols-outlined text-[18px] text-slate-400 absolute right-3.5 pointer-events-none" aria-hidden="true">lock</span>
+              </div>
             </div>
           </div>
         </fieldset>

@@ -26,9 +26,10 @@ Saat menambah fitur baru lewat *vibe coding*, patuhi pemisahan modul berikut aga
 | Tambah Contractor / Location / Permit Type | `public/js/data/master-data.js` | Dipakai bersama oleh dropdown Form, Dashboard, dan Profile. |
 | Ubah ikon SVG atau tema kartu menu | `public/js/renderer.js` | Gunakan ikon konsisten dan tetap ringan tanpa dependensi eksternal. |
 | Ubah aturan validasi atau hitungan progres | `public/js/validator.js` | Pastikan `runValidationCheck()` dan `computeProgress()` selalu sinkron. |
-| Ubah kanvas tanda tangan | `public/js/signature.js` | Pertahankan `ResizeObserver` offscreen backup & background `#FFFFFF`. |
+| Ubah kanvas tanda tangan & ekspor ADNOC | `public/js/signature.js` | Pertahankan `ResizeObserver` offscreen backup, `#FFFFFF` untuk MERAM/HSE, dan `toAdnocDataURL()` (`120×48` transparan) untuk ADNOC. |
 | Ubah toast, modal error, profile, atau support WA | `public/js/ui.js` | Selalu gunakan `escapeHtml()` untuk teks dinamis dari input/server. |
 | Ubah alur login/session whitelist | `public/js/auth.js` & `gas/Code.gs` | Jangan pernah menyimpan password di `localStorage`. |
+| Ubah form metadata, lock `Fixed User`, atau layout modal | `public/index.html` & `public/js/app.js` | `#meta_conductedBy` disetel `readonly` dan diisi otomatis dari `state.currentUser.name`. |
 | Ubah routing gateway, edge cache, failover, atau limit harian | `src/index.js`, `gas/Code.gs`, & `gas/MirrorKpiCode.gs` | Pertahankan `DAILY_CHECKLIST_LIMIT=100`, `filterDashboardForUser`, dan Tail-Window Read. |
 
 ---
@@ -38,7 +39,7 @@ Saat menambah fitur baru lewat *vibe coding*, patuhi pemisahan modul berikut aga
 1. **Zero Secret Exposure:** Jangan pernah menuliskan URL Web App GAS produksi, API key, atau kredensial di dalam `public/` atau file yang di-commit ke Git. Simpan seluruh endpoint di `.dev.vars` / Cloudflare Variables & Secrets.
 2. **Jangan Ubah Kontrak Payload GAS:** Struktur JSON `metadata` (termasuk `specificLocation`), `answers`, `signatureData`, `driverSignatureData`, `inspector2SignatureData`, serta `action: 'login'` / `'completeProfile'` harus tetap kompatibel dengan `gas/Code.gs` dan Google Docs Template.
 3. **Mobile-First Ergonomics:** Pertahankan input minimal `16px` (`text-base` untuk cegah auto-zoom), target sentuh minimal `56px` pada tombol aksi utama, dan halaman login bebas header.
-4. **Update Cache Service Worker:** Setiap kali mengubah file di `public/`, naikkan nomor versi `APP_SHELL_CACHE` di [public/sw.js](./public/sw.js).
+4. **Update Cache Service Worker:** Setiap kali mengubah file di `public/`, naikkan nomor versi `APP_SHELL_CACHE` di [public/sw.js](./public/sw.js) (saat ini `zero-harm-shell-v39`).
 5. **Verifikasi Wajib Sebelum Commit:**
    - Cek sintaks JS (`node --check`) & GAS (`vm.Script`)
    - Jalankan `npx wrangler deploy --dry-run`

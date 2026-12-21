@@ -1,8 +1,8 @@
 # 📋 PRD & System Documentation: Zero Harm — ADNOC Digital Site & HSE Inspection Suite
 
-> **Status:** `PRODUCTION v1.0 (Unified PWA + Cloudflare Workers + Unified GAS)`  
-> **Arsitektur:** Modular Zero-Build PWA (`public/index.html` + Native ES Modules) + Cloudflare Workers Gateway (`src/index.js`) + Google Apps Script (`gas/Code.gs`)  
-> **Tujuan Dokumen:** Menjadi *Single Source of Truth* (SSOT) kontrak payload JSON, daftar 20 checklist, dan panduan pengembangan di **Antigravity** tanpa merusak integrasi *production*.
+> **Status:** `PRODUCTION v1.0 (Unified PWA + Cloudflare Workers + Unified GAS + ADNOC Mirror)`  
+> **Arsitektur:** Modular Zero-Build PWA (`public/index.html` + Native ES Modules, `sw.js v39`) + Cloudflare Workers Gateway (`src/index.js`) + Google Apps Script (`gas/Code.gs` + `gas/MirrorKpiCode.gs`)  
+> **Tujuan Dokumen:** Menjadi referensi PRD awal & kontrak payload JSON untuk 36 checklist aktif (`10 MERAM + 11 HSE LSR + 15 ADNOC`). Untuk panduan operasional, modul terbaru, dan deployment, lihat [README.md](./README.md) dan [ANTIGRAVITY_MASTER_GUIDE.md](./ANTIGRAVITY_MASTER_GUIDE.md).
 
 ---
 

@@ -1,7 +1,7 @@
 # Zero Harm — Unified Digital HSE & Site Inspection Suite (`v1.0`)
 
 > **Release:** `v1.0` (`1.0.0`)  
-> **Architecture:** Modular Zero-Build PWA (`public/`, `sw.js v35`) + Cloudflare Workers Gateway (`src/index.js`) + Unified Google Apps Script V8 (`gas/Code.gs`) + ADNOC Mirror Read-Only API (`gas/MirrorKpiCode.gs`)  
+> **Architecture:** Modular Zero-Build PWA (`public/`, `sw.js v39`) + Cloudflare Workers Gateway (`src/index.js`) + Unified Google Apps Script V8 (`gas/Code.gs`) + ADNOC Mirror Read-Only API (`gas/MirrorKpiCode.gs`)  
 > **Copyright:** `© 2026 MERAM Zero Harm`
 
 ---
@@ -19,7 +19,7 @@
   - **Caching 3 Lapis:** Browser `localStorage` (`120s`) → Cloudflare Edge `caches.default` (`120s`) → GAS Chunked `CacheService` (`<= 90.000` char/chunk, TTL `600s` feed / `1800s` user & stats).
   - **Tail-Window Read:** Membaca 400–500 baris terakhir untuk preset `Today` & `This Week`, sehingga waktu baca tetap cepat meski sheet sudah ribuan baris.
   - **Zero `LockService` pada `doGet`**, `LockService` hanya saat tulis Sheets, anti-spam `100/hari` (`Asia/Dubai`), dan failover multi-node di Cloudflare Worker.
-- **Awaited PDF Submit & Support Langsung:** Submit menunggu PDF selesai dibuat (`YES`/`NO`/`N/A` uppercase untuk ADNOC), modal unduh PDF langsung, WhatsApp Support (`+971502861769`), Install PWA App, dan High-DPI Signature (`ResizeObserver` + Undo).
+- **Awaited PDF Submit, Fixed User Lock & Support Langsung:** Field **Conducted / Inspected By \*** terkunci otomatis ke nama user yang login (`Fixed User`), submit menunggu PDF selesai dibuat (`YES`/`NO`/`N/A` uppercase & tanda tangan transparan `120×48` proporsional untuk ADNOC via `toAdnocDataURL()`), modal unduh PDF langsung, WhatsApp Support (`+971502861769`), Install PWA App, dan High-DPI Signature (`ResizeObserver` + Undo).
 
 ---
 
@@ -115,7 +115,7 @@ Zero Harm/
     ├── index.html            # Shell HTML utama (Headerless Login, Hub, Dashboard, Profile, Form)
     ├── icon.png              # Brand icon resmi Zero Harm (543x541)
     ├── manifest.webmanifest  # Konfigurasi PWA standalone
-    ├── sw.js                 # Service Worker (zero-harm-shell-v35)
+    ├── sw.js                 # Service Worker (zero-harm-shell-v39)
     ├── css/app.css           # Touch targets 56px, shimmer skeleton, indeterminate bar, 0ms tap
     └── js/
         ├── app.js            # Controller utama, auth state, navigasi tab, & state filter
@@ -149,8 +149,12 @@ Zero Harm/
 2. Untuk instalasi awal saja: jalankan **`setupAllMasterSheets()`** sekali di editor GAS.
 3. Setiap kali ada pembaruan `.gs`: pilih **Deploy > Manage deployments > Edit (ikon pensil) > Version: New version > Deploy** (*Execute as: Me*, *Who has access: Anyone*).
 
-### C. Deploy Cloudflare Workers
-1. Pastikan variabel & secret di **Cloudflare Dashboard > Workers & Pages > `zero-harm-inspection` > Settings > Variables and Secrets** sesuai `.dev.vars` (`DAILY_CHECKLIST_LIMIT=100`, `GAS_MERAM_URL`, `GAS_HSE_URL`, `GAS_ADNOC_MIRROR_URL`, dst.).
+### C. Deploy Cloudflare Workers & Daftar Variabel Lingkungan
+1. Pastikan variabel & secret di **Cloudflare Dashboard > Workers & Pages > `zero-harm-inspection` > Settings > Variables and Secrets** sesuai `.dev.vars`:
+   - `DAILY_CHECKLIST_LIMIT` = `100`
+   - `GAS_MERAM_URL` = URL Web App GAS utama (`gas/Code.gs`), mendukung multi-URL dipisah koma untuk failover kuota
+   - `GAS_HSE_URL` = URL Web App GAS untuk portal HSE LSR (dapat sama dengan `GAS_MERAM_URL`)
+   - `GAS_ADNOC_MIRROR_URL` = URL Web App GAS `Mirroring KPI` (`gas/MirrorKpiCode.gs`), mendukung multi-URL dipisah koma
 2. Jalankan `npm run deploy` (`npx wrangler deploy`).
 
 ---
